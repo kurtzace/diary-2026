@@ -1,0 +1,18 @@
+@startuml
+!theme bluegray
+title PuppyGraph: Zero-ETL Ontology Graph Over Iceberg
+
+actor "AI Agent" as Agent
+
+package "PuppyGraph (Zero-ETL Graph Query Engine)" {
+  rectangle "Ontology Layer & Discovery Agent\n- Entities & Relationships\n- Semantics & Hidden Links" as Ontology
+  rectangle "Vectorized Parallel Execution\n- Node & Edge Operators\n- Recursive Multi-Hop Traversals" as Engine
+}
+
+database "Thousands of Enterprise Tables\n(Apache Iceberg / Delta / S3)" as Iceberg
+
+Agent --> Ontology : get_ontology()
+Agent --> Engine : run_sql() / run_cypher()
+Ontology --> Iceberg : Schema & Relationship Discovery
+Engine --> Iceberg : Query In-Place (No ETL / No Copy)
+@enduml

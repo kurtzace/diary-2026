@@ -1,0 +1,18 @@
+@startuml
+!theme bluegray
+title Agami: Engineering Trust into AI Analytics
+
+actor "Analyst / User" as User
+rectangle "AI Analytics Agent\n(Progressive Disclosure: list_ds, select_org)" as Agent
+rectangle "Semantic Model\n(Living Codebase + Change Control)" as Semantic
+rectangle "Human Sign-Off\n(Clarify Ambiguity, Never Assume)" as SignOff
+database "Golden Dataset & Evals\n(Trust, But Verify)" as Golden
+collections "Audit Logs\n(Eval, Refusal, SQL, Model)" as Logs
+
+User --> Agent : Business Question
+Agent --> Semantic : Lookup Metrics & Joins
+Agent --> SignOff : Unclear? Ask & Approve
+SignOff --> Agent : Verified Intent
+Agent --> Golden : Validate SQL Output
+Agent --> Logs : Log Everything
+@enduml

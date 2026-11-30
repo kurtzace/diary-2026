@@ -1,0 +1,33 @@
+@startuml
+!theme bluegray
+title OLake: AI Agents Without an Always-On Data Warehouse
+
+actor "User" as User
+rectangle "AI Agent (LLM)\n'Why did revenue drop 20%?'" as Agent
+
+package "Iterative Sub-Queries" {
+  rectangle "Q1: Total revenue (6m)" as Q1
+  rectangle "Q2: Regions with decline" as Q2
+  rectangle "Q3: Product categories" as Q3
+  rectangle "Q4: Orders vs AOV" as Q4
+  rectangle "Q5: Churn vs new users" as Q5
+}
+
+rectangle "AWS Lambda\nEmbedded DuckDB\n(Serverless Execution)" as Lambda
+database "Apache Iceberg on S3\n(Metadata Pruning + ACID Snapshots)" as Iceberg
+rectangle "OLake Fusion\n(Lite / Medium / Full Compaction\n& Positional Rewrites)" as Fusion
+
+User --> Agent : Natural Language
+Agent --> Q1
+Agent --> Q2
+Agent --> Q3
+Agent --> Q4
+Agent --> Q5
+Q1 --> Lambda : SQL
+Q2 --> Lambda : SQL
+Q3 --> Lambda : SQL
+Q4 --> Lambda : SQL
+Q5 --> Lambda : SQL
+Lambda --> Iceberg : Pruned Reads
+Fusion --> Iceberg : Scheduled Maintenance
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+!theme bluegray
+title Apache Doris as the Lakehouse Serving Engine (VeloDB)
+
+actor "BI / Apps / AI Agents" as Clients
+
+package "Apache Doris Cluster" {
+  rectangle "FE (Frontend Coordinator)\n- Metadata & Iceberg Cache\n- Nereids Cost-Based Optimizer\n- Query Coordination" as FE
+  rectangle "BE 1\nVectorized MPP\n+ Local File/Page Cache" as BE1
+  rectangle "BE 2\nVectorized MPP\n+ Local File/Page Cache" as BE2
+  rectangle "BE 3\nVectorized MPP\n+ Local File/Page Cache" as BE3
+}
+
+package "Catalog Services" {
+  database "Hive Metastore / AWS Glue" as HMS
+  database "Iceberg REST\n(Polaris / Unity / Gravitino)" as REST
+}
+
+package "Open Lakehouse Storage" {
+  collections "Table Formats\n(Iceberg, Hudi, Paimon, Delta)" as Tables
+  collections "File Formats\n(Parquet, ORC)" as Files
+  database "Object / DFS\n(S3, HDFS, Azure Blob, GCS)" as Storage
+}
+
+Clients --> FE : SQL (MySQL protocol)
+FE --> HMS : Metadata
+FE --> REST : Metadata
+FE --> BE1 : Plan
+FE --> BE2 : Plan
+FE --> BE3 : Plan
+BE1 --> Tables : Direct Read
+BE2 --> Tables : Direct Read
+BE3 --> Tables : Direct Read
+Tables --> Files
+Files --> Storage
+@enduml

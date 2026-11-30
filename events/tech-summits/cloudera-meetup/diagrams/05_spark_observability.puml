@@ -1,0 +1,30 @@
+@startuml
+!theme bluegray
+title Fleet-Wide Spark Observability (Akamai)
+
+package "Bronze Layer" {
+  collections "Spark Event Logs\n(ADLS, rolling, zstd)" as Logs
+  rectangle "Spark History Server\nREST /api/v1 + DataFlint Plugin" as SHS
+}
+
+rectangle "Python Summarizer\n(CronJob every 10 min)\ndiscover -> fetch -> derive -> analyze -> upsert" as Summarizer
+
+package "Silver & Gold (Postgres)" {
+  database "Silver\nrun, job, stage, executor, failure" as Silver
+  database "Gold\nfindings & rollups" as Gold
+}
+
+package "Consumers" {
+  rectangle "Grafana (9 Dashboards)" as Grafana
+  rectangle "Fleet Console" as Console
+  rectangle "fleet-mcp -> AI" as MCP
+}
+
+Logs --> SHS
+SHS --> Summarizer
+Summarizer --> Silver
+Silver --> Gold
+Gold --> Grafana
+Gold --> Console
+Gold --> MCP
+@enduml

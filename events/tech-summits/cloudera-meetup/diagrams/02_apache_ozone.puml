@@ -1,0 +1,30 @@
+@startuml
+!theme bluegray
+title Apache Ozone Internals: Powering the Open Lakehouse (Cloudera)
+
+package "Compute & Table Layer" {
+  rectangle "Spark / Trino / Flink / Impala" as Engines
+  rectangle "Apache Iceberg\n(Table Pointer + Metadata)" as Iceberg
+}
+
+package "Access & Security" {
+  rectangle "S3 Gateway\n(s3:// + STS Temp Creds)" as S3GW
+  rectangle "OFS (Ozone Native FS)" as OFS
+  rectangle "Kerberos (AuthN) &\nApache Ranger (AuthZ)" as Sec
+}
+
+package "Apache Ozone Cluster" {
+  rectangle "Ozone Manager (OM)\nNamespace: 10+ Billion Files" as OM
+  rectangle "Storage Container Manager (SCM)\nBlock & Container Management" as SCM
+  database "High-Density JBOD DataNodes\n~5 GB Logical Containers\n100-500 MB Blocks + Erasure Coding" as DN
+}
+
+Engines --> Iceberg
+Iceberg --> S3GW : Conditional / Atomic Writes
+Iceberg --> OFS : Native FS I/O
+S3GW --> OM
+OFS --> OM
+OM --> Sec
+OM --> SCM : Control Path
+SCM --> DN : Container Reports & Chunks
+@enduml
