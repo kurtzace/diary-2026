@@ -79,3 +79,55 @@ References checked November 17, 2026. Generic engineering and prototype descript
 - **Testing & Quality:** Jest, Locust, Puppeteer, Lighthouse CI, SonarQube, LocalStack.
 - **Observability:** Splunk, Splunk RUM, Prometheus, Amplitude, PagerDuty.
 - **Collaboration & Design:** GitHub, Jira, Confluence, Webex, Figma.
+
+## Star
+I found two strong, evidence-backed stories. The duplicated form can use one per entry.
+
+### 1. Orlok Java migration: parity, quality, and release safety
+
+**Situation**  
+Cisco was migrating the high-throughput Reporting/Orlok API from Clojure to Java/Spring Boot. The service powers customer log search, CSV exports, filters, and reporting analytics; a behavior mismatch could affect production customers across US and EU.
+
+**Action**  
+Built and extended an AWS/S3-backed parity-validation workflow that captured real, anonymized production request patterns and replayed them safely against both implementations. Added filter-expression test generation, Jenkins automation, Stage routing support, test evidence, monitoring dashboards, and detailed failure classification. Investigated discrepancies rather than treating raw failure counts as defects—for example, distinguishing CSV quoting and response-message differences from genuine data mismatches. Coordinated Java, React/UI, EKS/CDK, DevOps, automation, and QA stakeholders to make INT testing and rollout evidence usable.
+
+**Result**  
+Validated **18,342 endpoints**, achieving **95.3% parity** in a follow-up run. A larger run processed **123,004 endpoints** and reached **96.0% pass rate** after fixes. Reduced an initial set of 167 apparent failures to **11 cases requiring substantive review**, showing that most were comparison/reporting artifacts rather than product regressions. The work produced reusable Jenkins, S3, monitoring, and test assets for a safer phased production rollout.
+
+### 2. Full-stack delivery and DevOps automation for Reporting releases
+
+**Situation**  
+Reporting releases involved multiple React microapps, Java/API services, AWS infrastructure, Jenkins pipelines, change governance, and production validation. Manual testathon preparation and cross-repository coordination created delays and release risk.
+
+**Action**  
+Delivered across the stack: React reporting and Security Insights functionality, Java/Orlok API changes, AWS/EKS routing and observability, S3 export validation, and CI/CD release readiness. Built Testathon Automation capabilities for PR tracking, Jenkins auto-merging, branch cleanup, and change-ticket collection. Led validation across UI behavior, API payloads, CSV exports, scheduled reports, customer organization types, and production telemetry. Used AI-assisted development and agent workflows with human review, tests, and deployment evidence.
+
+**Result**  
+Automated cleanup of **88 stale branches and 35 PRs** in one run, eliminated a recurring **30-minute governance meeting**, and saved an estimated **2+ hours per testathon cycle**. Across the documented review period, delivered **5 major customer-facing capabilities**, coordinated **12+ testathon cycles**, closed **30+ production/sustenance issues**, and recorded approximately **1,031 GitHub Copilot-assisted hours saved** across Q4 FY26 and Q1 FY27 work.
+
+
+# Socgen
+
+## Technical Expert / Consultant Technical Lead (akin to Architect)
+
+### Example 1: Modernising legacy applications and onboarding platforms
+
+#### Situation
+At Société Générale, I supported multiple applications built on legacy .NET and Angular technologies. The teams needed to modernise these systems while continuing to support client onboarding, loan verification and transaction-fraud workflows. The environment also involved AWS, RabbitMQ, Docker, Kubernetes and Service Fabric, which increased integration and deployment complexity.
+
+#### Action
+I helped migrate applications from older .NET versions to .NET Core 2–6 and AngularJS to Angular 9–14. I contributed to AWS-based onboarding pipelines using EC2, Cognito, DynamoDB, S3, Elasticsearch and CodeBuild. I also containerised .NET, Python and Angular applications using Docker and Kubernetes, and helped establish messaging and microservice integrations using RabbitMQ, Redis, Vault and Consul.
+
+#### Result
+The organisation gained a more modern and deployable technology foundation across several client applications. I supported onboarding initiatives for Senegal and Ivory Coast, contributed across .NET versions 2–6 and Angular versions 9–14, and enabled applications to run within containerised and AWS-based environments. My contribution was recognised through a Société Générale special award and Star of the Quarter recognition.
+
+### Example 2: Building scalable screening, reporting and security solutions
+
+#### Situation
+The bank needed to process and screen large volumes of entity data while also providing secure reporting and monitoring applications. The challenge involved integrating multiple data sources and enterprise technologies while meeting requirements for authentication, access control, fraud monitoring and reliable client-facing interfaces.
+
+#### Action
+I developed bulk-screening capabilities using Python, pandas, requests and NLP techniques. I created Angular interfaces for transaction-fraud monitoring, screening and onboarding. I also implemented APIs and OpenID Connect security, developed React reporting widgets, and worked with Oracle, PostgreSQL, Elasticsearch and SSAS cubes. In addition, I helped introduce Microsoft Cognitive containers into the enterprise UCP and DTR environment.
+
+#### Result
+The teams obtained reusable screening, reporting and monitoring capabilities across multiple banking applications. I contributed to bulk data processing, secure API access and cognitive-service adoption, while working across both frontend and backend systems. The experience strengthened my role as a technical expert and consultant working across architecture, integration, security and delivery.
