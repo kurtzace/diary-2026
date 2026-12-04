@@ -509,3 +509,93 @@ fig.show()
 ```
 
 
+## Iceberg duck db and spark
+
+### Change data capture and medallion flow
+
+Change data capture (CDC) captures inserts, updates, and deletes from a source system so downstream tables can be updated incrementally instead of reloading everything.
+
+A common medallion flow is:
+
+1. **Bronze (raw):** land source data such as customers, orders, and expenses with minimal changes.
+2. **Silver (cleaned):** validate, standardize, and enrich the raw data; for example, produce cleaned customer and order tables.
+3. **Gold (curated):** publish business-ready outputs such as customer spending, order performance, and business summaries.
+
+### Spark execution and joins
+
+The driver builds and coordinates the execution plan. Executors run the tasks. Executor settings affect parallelism and memory use:
+
+| Setting | What it controls | Tuning note |
+| --- | --- | --- |
+| `spark.executor.memory` | Heap memory available to each executor | Too little memory can cause disk spills and slow jobs. |
+| `spark.executor.cores` | Concurrent task slots per executor | More cores increase per-executor parallelism and resource use. |
+| `spark.executor.memoryOverheadFactor` | Memory overhead for non-heap work | UDF-heavy or complex workloads may need more overhead. |
+
+Spark commonly uses these join strategies:
+
+- **Sort-merge join:** suitable for large inputs; data is generally shuffled and sorted by the join key.
+- **Broadcast hash join:** sends a small side of the join to workers so it can be joined locally, avoiding a shuffle of the large side. Spark's automatic broadcast threshold is controlled by `spark.sql.autoBroadcastJoinThreshold`.
+- **Bucketed join:** compatible bucketed tables can reduce or avoid shuffle when their bucket definitions and join keys line up.
+
+Inspect the physical plan when checking how Spark will execute a query:
+
+```python
+df_joined.explain(True)
+```
+
+### Apache Iceberg catalogs and table layers
+
+Iceberg table metadata points to manifest lists, which reference manifest files, which in turn track the underlying data files. This metadata hierarchy lets engines plan reads without scanning every data file.
+
+Catalog choices in the notes include Hive Metastore, AWS Glue, JDBC catalogs, Nessie, and Polaris. Catalogs keep track of table metadata and provide a way for engines to discover tables.
+
+### DuckDB for local analytics
+
+DuckDB is an embedded, in-process analytical database. It has no separate server to run, supports familiar SQL, and can query CSV, Parquet, JSON, and data frames directly. It is useful for local analysis and prototyping; Spark is a better fit when processing needs to scale across a cluster and very large datasets.
+
+DuckDB's columnar storage and vectorized, multi-threaded execution suit scans, aggregations, and analytical joins. Row-oriented databases such as PostgreSQL are generally designed for transactional reads and writes, including frequent single-row operations and multi-user concurrency.
+
+DuckDB supports concise SQL, including `EXCLUDE` and `GROUP BY ALL`. For example:
+
+```sql
+SELECT * EXCLUDE (market_value_eur)
+FROM players
+WHERE position = 'Forward'
+ORDER BY goals_scored DESC
+LIMIT 50;
+```
+
+It can create tables from CSV and Parquet, and export query results:
+
+```sql
+CREATE TABLE releases AS
+SELECT * FROM read_csv_auto('data/duckdb_releases.csv');
+
+CREATE TABLE events AS
+SELECT * FROM read_parquet('data/duckdb_community_events.parquet');
+
+COPY (
+    SELECT * FROM releases WHERE year(release_date) >= 2024
+) TO 'data/releases_2024_plus.csv' (FORMAT CSV, HEADER TRUE);
+
+COPY (
+    SELECT * FROM events WHERE event_type = 'Conference'
+) TO 'data/conferences.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);
+```
+
+DuckDB can also read from S3-compatible storage through the `httpfs` extension. Configure a secret with the storage provider's real credentials and endpoint; use a secrets manager or environment-specific configuration rather than committing credentials.
+
+```sql
+INSTALL httpfs;
+LOAD httpfs;
+
+-- Configure an S3-compatible secret using credentials supplied securely.
+CREATE SECRET object_store (
+    TYPE s3,
+    KEY_ID 'your-key-id',
+    SECRET 'your-secret-key',
+    REGION 'us-east-1'
+);
+
+SELECT * FROM read_csv_auto('s3://your-bucket/query_logs.csv');
+```

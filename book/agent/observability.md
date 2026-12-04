@@ -157,4 +157,66 @@ Key Components of the Workflow:
 Reference Dataset: A dataset consisting of three columns: User Request, AI Answer, and Reference Answer (12:12-12:35).
 LLM Judge Configuration: Within Arize, the creator chooses LLM as a judge (13:46) to evaluate the system.
 Rubrics & Criteria: The user must define specific rules for the LLM judge. For the QuickCart customer support example, these included criteria for escalation (e.g., angry customers, swearing, fraud, or security concerns) (14:10-14:41).
-Classification: The judge is instructed to output specific labels, such as correct or incorrect (14:54), to assess if the assistant handled the escalation correctly.
+Classification: The judge is instructed to output specific labels, such as correct or incorrect (14:54), to assess if the assistant handled the escalation correctly
+
+
+----
+
+
+Based on the article in the magazine pages (from Open Source For You, September 2026), AI observability requires tracking a multi-layered pyramid of metrics—going far beyond traditional server uptime—to manage performance, quality, and escalating costs.
+Here are the key areas and specific signals to watch out for when monitoring AI workloads and LLM applications:
+
+1. Infrastructure Metrics (The Foundation)
+
+AI workloads are heavily compute-intensive, so hardware bottlenecks can severely degrade user experience. Watch for:
+• GPU & CPU Utilization: Track processing load across compute nodes.
+• Memory Consumption: Monitor VRAM and system RAM to prevent out-of-memory crashes during inference.
+• Disk I/O & Network Throughput: Watch for data transfer bottlenecks when loading large models or moving data between services.
+
+2. Application Performance Metrics
+
+These track the overall health and responsiveness of the service wrapper around your models:
+• Request Volume & RPS: Keep an eye on requests per second to manage traffic spikes.
+• API Response Latency: Track end-to-end wait times for users.
+• Error Rates & Service Availability: Monitor failed requests and uptime across external APIs and internal microservices.
+
+3. AI Workload & LLM Metrics
+
+AI models introduce specialized execution metrics that traditional software lacks:
+• Inference Latency: The raw time the model takes to process an input and generate a response.
+• Prompt Processing vs. Embedding Generation Time: Isolate where delays happen during input parsing and vector creation.
+• Throughput (Tokens per Second): Measure how fast the model streams output tokens.
+• Context Size & Model Invocation Frequency: Track how much context window is being filled and how often models are called.
+
+4. Token Usage & Cost Analytics
+
+Because AI inference scales quickly in cost, financial observability is critical:
+• Input vs. Output Tokens: Track token consumption per request to spot bloated prompts or overly verbose outputs.
+• Cost per Request & Cost per User: Calculate unit economics to prevent runaway spending.
+• Daily & Monthly Inference Costs: Monitor aggregate spend trends to decide when to switch to smaller models or optimize prompts.
+
+5. Retrieval Metrics (For RAG Systems)
+
+If your application uses Retrieval-Augmented Generation (RAG), you must verify that the knowledge layer is feeding accurate data to the LLM:
+• Retrieval Latency & Vector DB Query Performance: Ensure searching your knowledge base doesn't slow down the final answer.
+• Top-K Retrieval Accuracy & Relevance Scores: Verify that the fetched chunks actually match the user's intent.
+• Context Hit Rate: Measure how often the retrieved documents contain the necessary answer.
+
+6. Output Quality & User Experience
+
+A fast, cheap response is useless if the AI hallucinates or fails to answer the prompt. Watch for:
+• Hallucination & Faithfulness Rates: Measure whether the output sticks strictly to the provided context and factual truth.
+• Response Relevance & Task Completion: Evaluate if the AI actually solved the user's problem.
+• User Feedback & Abandonment Rates: Track explicit thumbs-up/down ratings alongside implicit signals like users abandoning a chat mid-session.
+
+Architectural Best Practices to Watch
+
+• End-to-End Tracing: Use tools like OpenTelemetry to trace a single user request across every step—from prompt construction and vector database queries to LLM generation and caching.
+• Hidden Failure Modes: Watch out for "silent" failures where your servers report 100% uptime and fast speeds, yet the model is producing degraded, inaccurate, or off-topic responses due to prompt drift or poor retrieval.
+
+
+-----
+
+Observability Tools: Combining infrastructure monitoring (OpenTelemetry, Prometheus, Grafana) with AI-specific platforms (Langfuse, Arize Phoenix, OpenLIT) gives teams end-to-end visibility into prompts, retrieved context, latency, and token usage.
+
+
