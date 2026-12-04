@@ -1,0 +1,17 @@
+﻿flowchart TD
+    subgraph Ingestion Layer
+        A[Inbound High-Throughput Events] --> B["Go Event Ingest Gateway<br/>(Low-overhead Goroutines)"]
+    end
+    subgraph Streaming & Buffer
+        B --> C[Apache Kafka Event Bus]
+    end
+    subgraph Hot Path Processing
+        C --> D[Go Consumer & Enrichment Worker]
+        D --> E["Dragonfly / KvRocks Cache<br/>(Multi-threaded Redis replacement)"]
+    end
+    subgraph Analytical Storage
+        D --> F["ClickHouse Columnar Storage<br/>(20x faster queries, 3x cheaper)"]
+    end
+    subgraph Legacy & Control Plane
+        G[TypeScript Web App & Control APIs] -.-> F
+    end

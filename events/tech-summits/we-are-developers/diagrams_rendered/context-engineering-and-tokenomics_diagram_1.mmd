@@ -1,0 +1,14 @@
+﻿flowchart TD
+    subgraph Producer Layer
+        P1[Event Ingestion Nodes] -->|Bulk COPY Inserts| PG[(PostgreSQL Queue Tables)]
+    end
+    subgraph Engine Optimizations
+        PG -->|Loose Index Scan with Recursive CTE| LIS[Skip Scan / Distinct Job ID Lookup]
+        PG -->|Compaction & Partition Pruning| VAC[Aggressive Autovacuum naptime: 1m to 20s]
+        PG -->|Write Amplification Reduction| WAL[WAL Optimization & Page Tuning]
+    end
+    subgraph Consumer Layer
+        LIS --> C1[High-Concurrency Worker Pool]
+        C1 -->|FOR UPDATE SKIP LOCKED| S1[Process Batch]
+        S1 -->|Prune / Delete Older Entries| DEL[Prevent Retry Storms]
+    end

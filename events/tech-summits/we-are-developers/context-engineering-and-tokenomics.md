@@ -1,55 +1,99 @@
-# Context Engineering & Tokenomics for Coding Agents
+﻿# Lessons Learned After 6.7T Events Through PostgreSQL Queues
 
-## Overview
+**Speaker:** Mihir Gandhi (Backend Engineer, RudderStack)  
+**Session:** WeAreDevelopers Conference India 2026 â€” Track: Data & Databases (Stage 2)  
+**Related Agenda Talk:** [1439] Lessons learned after 6.7T events through PostgreSQL queues | 16:10â€“16:40  
+**Research & Resource Links:**
+- [RudderStack Technical Blog: Scaling PostgreSQL Queues](https://rudderstack.com/blog/scaling-postgres-queues) *(From Session Slide)*
+- [RudderStack Open-Source Server Repository](https://github.com/rudderlabs/rudder-server)
+- [Mihir Gandhi's LinkedIn Profile](https://linkedin.com/in/mihirgandhi28)
+- [PostgreSQL Documentation on MVCC & Concurrency Control](https://www.postgresql.org/docs/current/mvcc.html)
+- [PostgreSQL Indexing: B-Trees and Loose Index Scans](https://wiki.postgresql.org/wiki/Loose_indexscan)
+- [PostgreSQL Autovacuum Tuning Guide](https://www.postgresql.org/docs/current/routine-vacuuming.html)
 
-"Context engineering" is the successor discipline to prompt engineering: instead of
-crafting one good instruction, you curate the *entire* token environment an agent sees
-across a multi-turn session — system prompt, tool definitions, retrieved files, prior
-turns. The core problem is "context rot": transformer attention degrades as context
-grows, so every token has a real (and quadratic) cost in both accuracy and money.
-Practically this means treating context as a scarce resource with diminishing returns,
-not a dumping ground. On the cost side, as coding agents move to usage-based billing,
-the naive fix (shorten prompts, count tokens) misses the bigger levers: caching, "just
-in time" retrieval instead of pre-loading everything, context compaction, and routing
-work to cheaper models where a frontier model isn't needed.
+---
 
-## Sessions
+## 1. Overview: The Kafka Default vs. The PostgreSQL Queue Reality
 
-- **[1421] Beyond File Dumps: Context Engineering for Coding Agents** — Animesh Dutta,
-  Thu 14:40-15:10, Stage 1 (IBM). Argues that pasting raw files/stack traces/half a repo
-  is the default failure mode; the fix is deliberate context curation.
-- **[1479] Stop Counting Tokens, Start Making Them Count** — Vicky Israni, Thu 14:00-14:30,
-  Stage 1 (IBM), live coding. Reframes agent cost from "shorter prompts" to "cost per
-  successful outcome."
+When high-throughput event streaming requirements arise, engineering teams reflexively deploy Apache Kafka, Apache Pulsar, or AWS Kinesis. However, dedicated distributed streaming clusters introduce massive architectural complexity: ZooKeeper/KRaft quorum management, partition rebalancing storms, complex schema registries, and operational silos.
 
-## Key concepts to know going in
+At RudderStack, the team processed over **6.7 Trillion events** through a queue architecture built directly on top of **PostgreSQL**. This talk provided deep, hard-won production lessons on how to scale relational databases to extreme streaming queue workloads without table bloat, write amplification meltdowns, or lock contention.
 
-- **Context rot** — accuracy degrades as context window fills, independent of whether
-  the content is relevant.
-- **Just-in-time retrieval** — agent holds lightweight pointers (file paths, IDs) and
-  fetches content on demand, rather than front-loading everything.
-- **Compaction** — summarizing and restarting a context window mid-task while preserving
-  key decisions, for long-running agent sessions.
-- **Structured note-taking / external memory** — agent writes persistent notes outside
-  the context window instead of re-stating state every turn.
-- **Multi-agent decomposition** — sub-agents do focused work and return condensed
-  summaries, instead of one agent holding everything.
-- **Model routing** — sending cheap/simple steps to small models, reserving frontier
-  models for the steps that need them.
+![ diagram 1](diagrams_rendered/context-engineering-and-tokenomics_diagram_1.png)
 
-## Connects to your work
+---
 
-- Your **RAG onboarding assistant** (Bedrock Knowledge Bases + Titan embeddings, fed
-  meeting chats/recordings/PDFs via S3) is a retrieval design, not a file-dump design —
-  check whether it does true just-in-time retrieval per query or over-fetches context
-  per call; that's the exact gap [1421] is likely to call out.
-- Your **Bedrock Prompt Management** tool (shared/versioned prompts for code gen,
-  testing, reviews) is squarely the "system prompt curation" layer these talks reference
-  — worth comparing its versioning/tagging model against the "minimal sufficient
-  context" principle.
-- Neither project currently has a stated cost-per-outcome metric (vs. raw token counts) —
-  [1479] gives you a framing to retrofit onto the Prompt Management and AI Code Review
-  (Bedrock/Claude/Jenkins) tools.
+## 2. On-the-Ground Notes & Insights (From Handwritten Notes & Slides)
 
-Source consulted: Anthropic, "Effective context engineering for AI agents"
-(anthropic.com/engineering/effective-context-engineering-for-ai-agents).
+*Directly captured from Mihir Gandhi's talk (Stage 2, slide photo p. 29, handwritten notes p. 45):*
+
+### 1. Indexing Is Everything (`EXPLAIN ANALYZE`)
+- **B-Tree & Composite Indexes:**
+  - Essential index structure: `INDEX ON queue_table (status, job_id, id)`.
+  - Running raw queries without verifying query plans using `EXPLAIN (ANALYZE, BUFFERS)` is the number one cause of queue stalls.
+- **The Loose Index Scan (Skip Scan) Pattern:**
+  - Standard B-Tree scans read through thousands of duplicate keys when finding available jobs across statuses.
+  - **The Solution:** Use recursive Common Table Expressions (CTE) to perform a *Loose Index Scan* (skip scan) that jumps directly across distinct entries:
+    ```sql
+    WITH RECURSIVE loose_scan AS (
+        (SELECT MIN(job_id) AS job_id FROM queue_table WHERE status = 'pending')
+        UNION ALL
+        SELECT (
+            SELECT MIN(q.job_id)
+            FROM queue_table q
+            WHERE q.job_id > ls.job_id AND q.status = 'pending'
+        )
+        FROM loose_scan ls
+        WHERE ls.job_id IS NOT NULL
+    )
+    SELECT * FROM loose_scan WHERE job_id IS NOT NULL;
+    ```
+
+### 2. Defeating the "Retry Storm"
+- When downstream destinations fail, failed events build up inside the active queue table, destroying sequential index access.
+- **Mitigation:**
+  - Aggressively delete or archive older failed entries into secondary cold storage tables.
+  - Prevent failed tasks from constantly re-entering the primary indexing hot path.
+  - Run continuous targeted `VACUUM ANALYZE` on queue tables.
+
+### 3. Compaction & Overhead Minimization
+- **Bulk Insert via `COPY`:**
+  - Standard multi-row `INSERT INTO ...` statements incur massive per-row transaction parsing overhead.
+  - Use bulk `COPY` protocol streams to write events into PostgreSQL in high-throughput chunks.
+- **Cache Empty Answers:**
+  - When queues are empty, polling workers execute repeated `SELECT` queries that hammer database buffers.
+  - Implement negative caching: cache "queue empty" responses in memory for brief intervals (e.g., 50msâ€“200ms) to relieve database pressure.
+- **Payload Format Optimization:**
+  - Transfer clean structured strings/binary rather than hex strings or escaped bytearrays. Hex string conversion doubles memory consumption and wire transfer size.
+
+### 4. Dual WAL Writes & Write Amplification
+- **The Problem:**
+  - Every update/insert in PostgreSQL writes to both the **Write-Ahead Log (WAL)** and the underlying table heap pages.
+  - High update frequency triggers severe write amplification and checkpoint spikes.
+- **Postgres Tuning for Queues:**
+  - Tune `autovacuum_naptime`: reduce from default **1 minute down to 20 seconds** (or lower) so dead tuples left by consumed queue messages are cleaned before table bloating occurs.
+  - Adjust `checkpoint_completion_target = 0.9` and tune `max_wal_size` to smooth out I/O spikes during high ingestion.
+
+---
+
+## 3. PostgreSQL Queuing Patterns: Best Practices vs. Anti-Patterns
+
+| Architecture Component | Anti-Pattern (Collapses at Scale) | Production Pattern (6.7T Scale) |
+| :--- | :--- | :--- |
+| **Row Locking** | `SELECT ... FOR UPDATE` (causes severe worker lock contention) | `SELECT ... FOR UPDATE SKIP LOCKED` (lock-free concurrency) |
+| **Table Layout** | Monolithic unpartitioned table with millions of completed rows | Ephemeral hot queue tables partitioned by time; instant partition drop |
+| **Index Traversal** | Sequential table scan filtering by `status = 'ready'` | Composite B-Tree + Recursive CTE Loose Index Scan |
+| **Dead Tuple Cleanup** | Default system autovacuum (runs too late, table bloats 10x) | Aggressive autovacuum (`naptime = 20s`, low `vacuum_cost_limit`) |
+| **Event Ingestion** | Thousands of single-row `INSERT` statements | Batched streams using the PostgreSQL native `COPY` protocol |
+
+---
+
+## 4. Key Takeaways
+
+1. **You might not need Kafka:** For teams already running PostgreSQL, proper index design and concurrency primitives can comfortably handle billions of queue messages.
+2. **Master `FOR UPDATE SKIP LOCKED` and Loose Scans:** Skip locked rows to eliminate consumer contention, and use recursive CTEs to skip repeated index keys.
+3. **Tune autovacuum aggressively:** Queues create dead tuples at an unprecedented rate; lowering `autovacuum_naptime` to 20 seconds is mandatory to prevent runaway bloat.
+4. **Isolate retry data:** Keep failed messages out of the hot queue to avoid retry storms that degrade the entire database cluster.
+
+
+

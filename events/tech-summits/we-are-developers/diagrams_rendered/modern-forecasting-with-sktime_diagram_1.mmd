@@ -1,0 +1,14 @@
+﻿flowchart TD
+    subgraph Data Pipeline
+        D1[Raw Temporal Data / Telemetry] --> D2[Data Prep & Imputation<br/>sktime Transformers]
+    end
+    subgraph Autonomous Agent Loop
+        D2 --> A1[Agentic Forecaster<br/>AutoResearchForecaster]
+        A1 --> M1[Foundation Models<br/>TimesFM, Chronos, Lag-Llama]
+        A1 --> M2[Statistical & ML<br/>AutoARIMA, ETS, LightGBM]
+        A1 --> M3[Backtesting & Cross-Validation]
+    end
+    subgraph Tooling & Integration
+        A1 <--> MCP[sktime-mcp Server<br/>Stateful Time-Series Memory]
+        A1 --> V1[Visual Dashboard & Analysis<br/>Energy Day-Ahead Forecasts]
+    end

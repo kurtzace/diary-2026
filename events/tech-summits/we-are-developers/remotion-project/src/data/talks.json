@@ -1,0 +1,319 @@
+[
+  {
+    "file": "about.md",
+    "title": "about",
+    "smartCards": [],
+    "image": null,
+    "charCount": 5,
+    "duration": 8,
+    "offset": 0
+  },
+  {
+    "file": "agentic-sdlc-and-agent-tool-sprawl.md",
+    "title": "agentic-sdlc-and-agent-tool-sprawl",
+    "smartCards": [
+      {
+        "label": "Overview",
+        "detail": "The 2024-2026 shift in professional software development is the move from \"AI autocompl..."
+      },
+      {
+        "label": "Sessions",
+        "detail": "[1503] From the IT Revolution to the Agentic Era â€” Thomas Dohmke, Naresh Choudhary, P..."
+      },
+      {
+        "label": "Vocabulary to know going in",
+        "detail": "Dohmke was GitHub's CEO through the Copilot era (2021-2025) and left to co-found/lead a..."
+      },
+      {
+        "label": "Connects to your work",
+        "detail": "[1454] Too Many Agents: Deciding When to Use Agents, MCP Tools, Skills, Prompt or Just ..."
+      }
+    ],
+    "image": null,
+    "charCount": 2879,
+    "duration": 175,
+    "offset": 240
+  },
+  {
+    "file": "ai-agent-security-and-sandboxing.md",
+    "title": "ai-agent-security-and-sandboxing",
+    "smartCards": [
+      {
+        "label": "Overview",
+        "detail": "Pre-reading for two WeAreDevelopers Conference India 2026 talks (Wed 25 Nov)."
+      },
+      {
+        "label": "The sessions",
+        "detail": "Coding agents now run shell commands, install dependencies, and touch live"
+      },
+      {
+        "label": "Key concepts to know going in",
+        "detail": "infrastructure on their own initiative â€” which turns two older problems into"
+      },
+      {
+        "label": "Connects to your work",
+        "detail": "one. The first is blast-radius containment: a plain container shares the"
+      }
+    ],
+    "image": null,
+    "charCount": 619,
+    "duration": 39,
+    "offset": 5490
+  },
+  {
+    "file": "ai-code-trust-and-review.md",
+    "title": "ai-code-trust-and-review",
+    "smartCards": [
+      {
+        "label": "1. Overview: The Failure of \"Raw Dumps\" an...",
+        "detail": "Speaker: Animesh Dutta (Staff Engineer, AI Engineering & Tooling)"
+      },
+      {
+        "label": "2. On-the-Ground Notes & Insights (From Ha...",
+        "detail": "Session: WeAreDevelopers Conference India 2026 â€” Track: AI Engineering (Stage 1 - pow..."
+      },
+      {
+        "label": "1. The 32k Token Budget Allocation",
+        "detail": "Related Agenda Talk: [1421] Beyond File Dumps: Context Engineering for Coding Agents | ..."
+      },
+      {
+        "label": "2. Eliminating Repetition: Error Compressi...",
+        "detail": "Research & Resource Links:"
+      }
+    ],
+    "image": "diagrams_rendered/ai-code-trust-and-review_diagram_1.png",
+    "charCount": 492,
+    "duration": 32,
+    "offset": 6660
+  },
+  {
+    "file": "career-and-leadership-ai-era.md",
+    "title": "career-and-leadership-ai-era",
+    "smartCards": [
+      {
+        "label": "1. Overview & Problem Statement",
+        "detail": "Model Context Protocol (MCP) Specification"
+      },
+      {
+        "label": "2. On-the-Ground Notes & Insights (From Sl...",
+        "detail": "Anthropic Building Effective Agents Guide"
+      },
+      {
+        "label": "Act 3: Stop at the First Yes â€” The Four ...",
+        "detail": "OpenAI Swarm / Multi-Agent Orchestration Patterns"
+      },
+      {
+        "label": "Act 4: Multi-Agent Decisions â€” Before Yo...",
+        "detail": "LangChain LangGraph: Multi-Agent Architectures"
+      }
+    ],
+    "image": "diagrams_rendered/career-and-leadership-ai-era_diagram_1.png",
+    "charCount": 432,
+    "duration": 28,
+    "offset": 7620
+  },
+  {
+    "file": "context-engineering-and-tokenomics.md",
+    "title": "context-engineering-and-tokenomics",
+    "smartCards": [
+      {
+        "label": "1. Overview: The Kafka Default vs. The Pos...",
+        "detail": "Speaker: Mihir Gandhi (Backend Engineer, RudderStack)"
+      },
+      {
+        "label": "2. On-the-Ground Notes & Insights (From Ha...",
+        "detail": "Session: WeAreDevelopers Conference India 2026 â€” Track: Data & Databases (Stage 2)"
+      },
+      {
+        "label": "1. Indexing Is Everything (`EXPLAIN ANALYZE`)",
+        "detail": "Related Agenda Talk: [1439] Lessons learned after 6.7T events through PostgreSQL queues..."
+      },
+      {
+        "label": "2. Defeating the \"Retry Storm\"",
+        "detail": "Research & Resource Links:"
+      }
+    ],
+    "image": "diagrams_rendered/context-engineering-and-tokenomics_diagram_1.png",
+    "charCount": 509,
+    "duration": 33,
+    "offset": 8460
+  },
+  {
+    "file": "designing-resumable-websockets.md",
+    "title": "designing-resumable-websockets",
+    "smartCards": [
+      {
+        "label": "1. Overview: The Real Problem with WebSockets",
+        "detail": "Speaker: Prakhar Goel (Lead Architect / Systems Engineer, Adalat AI)"
+      },
+      {
+        "label": "2. On-the-Ground Notes & Insights (From Ha...",
+        "detail": "Session: WeAreDevelopers Conference India 2026 â€” Track: Architecture & Backend (Stage 4)"
+      },
+      {
+        "label": "Under the Hood: `ws.send()` Is Not Asynchr...",
+        "detail": "Related Agenda Talk: [1495] Designing Resumable Websockets | 15:30â€“16:00"
+      },
+      {
+        "label": "Session Persistence Across Disconnections",
+        "detail": "Research & Resource Links:"
+      }
+    ],
+    "image": "diagrams_rendered/designing-resumable-websockets_diagram_1.png",
+    "charCount": 495,
+    "duration": 32,
+    "offset": 9450
+  },
+  {
+    "file": "enterprise-ai-memory-and-llm-evaluation.md",
+    "title": "enterprise-ai-memory-and-llm-evaluation",
+    "smartCards": [
+      {
+        "label": "1. Overview: The Danger of Full Rewrites v...",
+        "detail": "Speaker: Barun Debnath (Lead Backend / Infrastructure Architect, WEX / Seercraft)"
+      },
+      {
+        "label": "2. On-the-Ground Notes & Insights (From Ha...",
+        "detail": "Session: WeAreDevelopers Conference India 2026 â€” Track: Architecture & Backend (Stage..."
+      },
+      {
+        "label": "The Bottleneck & Financial Reality",
+        "detail": "Related Agenda Talk: [1498] From TypeScript to Go: How We Cut Infra Cost 26x Without Re..."
+      },
+      {
+        "label": "Incremental Migration Strategy: The Strang...",
+        "detail": "Research & Resource Links:"
+      }
+    ],
+    "image": "diagrams_rendered/enterprise-ai-memory-and-llm-evaluation_diagram_1.png",
+    "charCount": 567,
+    "duration": 36,
+    "offset": 10410
+  },
+  {
+    "file": "mcp-in-production.md",
+    "title": "mcp-in-production",
+    "smartCards": [
+      {
+        "label": "Overview",
+        "detail": "Pre-reading for two WeAreDevelopers Conference India 2026 sessions on taking the Model"
+      },
+      {
+        "label": "The sessions",
+        "detail": "Context Protocol (MCP) past the demo stage."
+      },
+      {
+        "label": "Vocabulary to know going in",
+        "detail": "MCP is the open standard (originated by Anthropic, now broadly adopted by Claude, ChatGPT,"
+      },
+      {
+        "label": "Connects to your work",
+        "detail": "VS Code, Cursor, etc.) for connecting AI applications to external tools, data sources and"
+      }
+    ],
+    "image": null,
+    "charCount": 701,
+    "duration": 44,
+    "offset": 11490
+  },
+  {
+    "file": "modern-forecasting-with-sktime.md",
+    "title": "1. Load time series dataset (e.g. hourly grid demand)",
+    "smartCards": [
+      {
+        "label": "1. Overview: The Modern Forecasting Landscape",
+        "detail": "Speakers: Aryan Saini, Srujan Patwardhan, Shashank Shekhar Singh, Jigyasu"
+      },
+      {
+        "label": "2. On-the-Ground Notes & Insights (From Ha...",
+        "detail": "Session: WeAreDevelopers Conference India 2026 â€” Track: AI Models & Infrastructure (R..."
+      },
+      {
+        "label": "The sktime Ecosystem",
+        "detail": "Related Agenda Talks:"
+      },
+      {
+        "label": "Agentic Forecasting Loop & `sktime-mcp`",
+        "detail": "[1440] Modern forecasting with sktime - foundation models, agents, and benchmarks | 15:..."
+      }
+    ],
+    "image": "diagrams_rendered/modern-forecasting-with-sktime_diagram_1.png",
+    "charCount": 566,
+    "duration": 36,
+    "offset": 12810
+  },
+  {
+    "file": "observability-and-sre-for-ai-systems.md",
+    "title": "observability-and-sre-for-ai-systems",
+    "smartCards": [
+      {
+        "label": "Overview",
+        "detail": "Pre-reading for [1456] \"We Deleted Our Observability Stack and Rebuilt It with OTEL: 12..."
+      },
+      {
+        "label": "Key concepts to know going in",
+        "detail": "The agenda teaser: in 2021, DigitalOcean's internal observability hit a breaking point ..."
+      },
+      {
+        "label": "Connects to your work",
+        "detail": "OTEL (OpenTelemetry) is the CNCF standard for instrumenting traces, metrics, and logs b..."
+      }
+    ],
+    "image": null,
+    "charCount": 2343,
+    "duration": 143,
+    "offset": 13890
+  },
+  {
+    "file": "react-performance.md",
+    "title": "react-performance",
+    "smartCards": [
+      {
+        "label": "1. Overview & Core Philosophy",
+        "detail": "Intent-Driven Development / Spec-Driven Development Portal"
+      },
+      {
+        "label": "2. On-the-Ground Notes & Insights (From Se...",
+        "detail": "OpenSpec / SpecKit Specification Framework"
+      },
+      {
+        "label": "Intent-Driven Development (`intent-driven....",
+        "detail": "Kiro AI / Spec-Driven Specification Workflows"
+      },
+      {
+        "label": "Verification & The BDD Testing Harness",
+        "detail": "Cucumber / BDD Gherkin Reference Syntax"
+      }
+    ],
+    "image": "diagrams_rendered/react-performance_diagram_1.png",
+    "charCount": 471,
+    "duration": 30,
+    "offset": 18180
+  },
+  {
+    "file": "zero-cost-ai-agent.md",
+    "title": "Using VS Code Live Server extension or npm http-server",
+    "smartCards": [
+      {
+        "label": "1. Overview: Breaking the API Key & Credit...",
+        "detail": "Nishant Kumar Thakur â€” Senior Computer Scientist, Adobe (GitHub: @nkthakur48)"
+      },
+      {
+        "label": "2. On-the-Ground Notes & Workshop Architec...",
+        "detail": "Aishwarya Mathuria â€” Computer Scientist 2, Adobe"
+      },
+      {
+        "label": "Anatomy of the Zero-Cost Browser Agent",
+        "detail": "Session: WeAreDevelopers Conference India 2026 â€” Track: AI Agents (Room 8 Workshop)"
+      },
+      {
+        "label": "Hardware Verification & Browser GPU Setup",
+        "detail": "Related Agenda Talk: [1422] Build a Zero-Cost AI Agent in Your Browser | 10:00â€“12:00"
+      }
+    ],
+    "image": "diagrams_rendered/zero-cost-ai-agent_diagram_1.png",
+    "charCount": 519,
+    "duration": 33,
+    "offset": 19080
+  }
+]

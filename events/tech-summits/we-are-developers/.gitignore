@@ -1,0 +1,9 @@
+# Node & Remotion build artifacts
+remotion-project/node_modules/
+remotion-project/out/
+remotion-project/.remotion/
+
+# Generated media files (too large for git)
+*.mp4
+*.mp3
+*.wav
