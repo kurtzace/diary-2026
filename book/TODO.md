@@ -1,3 +1,7 @@
+ServiceNow Certified Master Architect (CMA) 
+
+BMAD stands for Breakthrough Method for Agile AI‑Driven Development https://youtu.be/LorEJPrALcg?si=yxcC4v-x6DN0I0dz
+
 ## Post from linkedin
 [link](https://lnkd.in/p/d5WGPmdA)
 1. Coding Interview University 
