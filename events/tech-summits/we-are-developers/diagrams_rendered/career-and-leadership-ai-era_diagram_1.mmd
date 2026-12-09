@@ -1,0 +1,9 @@
+﻿flowchart TD
+    Q1{"Can I write the steps down?"} -- Yes --> S1["Write a SCRIPT<br/>(Deterministic, 0 token cost, instant)"]
+    Q1 -- No --> Q2{"Is it one judgment on text or data?"}
+    Q2 -- Yes --> S2["A single PROMPT will do<br/>(One LLM turn, zero tool loops)"]
+    Q2 -- No --> Q3{"Is it a known procedure that needs some judgment?"}
+    Q3 -- Yes --> S3["Package it as a SKILL<br/>(Guided workflow, human/deterministic steps)"]
+    Q3 -- No --> Q4{"Is the path truly unknown AND mistakes recoverable?"}
+    Q4 -- Yes --> S4["Now, an AGENT<br/>(Autonomous loop with narrow tools)"]
+    Q4 -- No --> S5["STOP: Require human approval / deterministic harness"]

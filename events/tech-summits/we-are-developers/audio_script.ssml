@@ -1,0 +1,96 @@
+<speak>
+  <prosody rate="medium">Welcome to this complete walkthrough of the WeAreDevelopers 2026 sessions.</prosody>
+  <break time="1s"/>
+  <!-- Session: about (8s) -->
+  <p>
+    <prosody rate="slow"><emphasis>about</emphasis></prosody>
+    <break time="0.5s"/>
+    
+  </p>
+  <break time="1s"/>
+  <!-- Session: agentic-sdlc-and-agent-tool-sprawl (175s) -->
+  <p>
+    <prosody rate="slow"><emphasis>agentic-sdlc-and-agent-tool-sprawl</emphasis></prosody>
+    <break time="0.5s"/>
+    The 2024-2026 shift in professional software development is the move from "AI autocomplete inside an IDE" to autonomous or semi-autonomous agents that plan, edit, test, and open pull requests across a whole repo with limited supervision â€” what the industry now calls the "agentic SDLC." GitHub Copilot's evolution (chat â†’ agent mode â†’ background coding agents) and competing stacks (Claude Code, Cursor agents, Google Antigravity, Amazon Kiro/Bedrock agents) are the concrete instances of this. The open problem this conference keeps returning to is not "can an agent code" but "how do you govern, trust, and not over-engineer the agent layer" â€” teams are now over-correcting by wrapping every task in an "agent" when a cron job, a script, or a single prompt would be safer, cheaper, and easier to debug. [1503] From the IT Revolution to the Agentic Era â€” Thomas Dohmke, Naresh Choudhary, Pratyush Kumar Â· Wed 10:10-10:40 Â· Mainstage keynote. Dohmke was GitHub's CEO through the Copilot era (2021-2025) and left to co-found/lead a new venture billed on this agenda as "Entire." I could not independently verify "Entire"'s specifics via web search in this pass (search tools returned only CAPTCHA/empty results) â€” treat its product focus as unconfirmed until he says it from the stage. The likely thesis, consistent with his GitHub-era public statements, is that Indian developers are adopting agentic workflows faster than the IDE-centric world adapted its processes to match â€” i.e., the bottleneck is now review, trust and org process, not model capability. Good opener for framing the whole two days. [1454] Too Many Agents: Deciding When to Use Agents, MCP Tools, Skills, Prompt or Just a Script â€” Suriyaa Thiyagarajan Â· Wed 12:50-13:20 Â· Stage 4. Direct rebuttal to "agent-maximalism." Expect a decision tree along these lines: deterministic, bounded, repeatable task â†’ plain script/cron; task needs an LLM's judgment but no multi-step tool use â†’ a single prompt or "skill"; task needs the LLM to call external tools/data but is single-turn â†’ MCP tool call; task needs multi-step autonomous planning, retries, and recovery â†’ an actual agent loop. Listen for what signals ("needs autonomy," "needs memory across steps," "needs to call other agents") he uses to justify stepping up a tier, since that's the reusable part. Agentic SDLC â€” software lifecycle stages (plan, code, test, review, deploy) delegated to AI agents rather than performed by a human and merely assisted by AI. MCP (Model Context Protocol) â€” the open protocol (Anthropic-originated, now broadly adopted) for exposing tools/data to any LLM client; you've already shipped two MCP servers. Skill / prompt library â€” a reusable, versioned instruction set invoked without full agent autonomy â€” the tier below "agent" in the 1454 decision tree.
+  </p>
+  <break time="1s"/>
+  <!-- Session: ai-agent-security-and-sandboxing (39s) -->
+  <p>
+    <prosody rate="slow"><emphasis>ai-agent-security-and-sandboxing</emphasis></prosody>
+    <break time="0.5s"/>
+    Pre-reading for two WeAreDevelopers Conference India 2026 talks (Wed 25 Nov). Coding agents now run shell commands, install dependencies, and touch live infrastructure on their own initiative â€” which turns two older problems into one. The first is blast-radius containment: a plain container shares the host kernel, so a rogue rm -rf or a leaked credential inside the container can still escape to the node. The industry's answer is microVM-based sandboxes (own kernel, own private daemon) instead of process-level isolation. The second is supply-chain trust: the dependencies an agent
+  </p>
+  <break time="1s"/>
+  <!-- Session: ai-code-trust-and-review (32s) -->
+  <p>
+    <prosody rate="slow"><emphasis>ai-code-trust-and-review</emphasis></prosody>
+    <break time="0.5s"/>
+    Speaker: Animesh Dutta (Staff Engineer, AI Engineering &amp; Tooling) Session: WeAreDevelopers Conference India 2026 â€” Track: AI Engineering (Stage 1 - powered by IBM) Related Agenda Talk: [1421] Beyond File Dumps: Context Engineering for Coding Agents | 14:40â€“15:10 Research &amp; Resource Links: Chronicle SDK / Deterministic Context Packs CodeGraph / Tree-sitter Code Intelligence Tokenomics and Context Window Efficiency Python AST (Abstract Syntax Tree) Documentation
+  </p>
+  <break time="1s"/>
+  <!-- Session: career-and-leadership-ai-era (28s) -->
+  <p>
+    <prosody rate="slow"><emphasis>career-and-leadership-ai-era</emphasis></prosody>
+    <break time="0.5s"/>
+    Model Context Protocol (MCP) Specification Anthropic Building Effective Agents Guide OpenAI Swarm / Multi-Agent Orchestration Patterns LangChain LangGraph: Multi-Agent Architectures Comcast Open Source Technology FastMCP Framework for Python &amp; TypeScript Speaker: Suriyaa Thiyagarajan (Principal Engineer / Architect, Comcast) Session: WeAreDevelopers Conference India 2026 â€” Track: AI Agents (Stage 4)
+  </p>
+  <break time="1s"/>
+  <!-- Session: context-engineering-and-tokenomics (33s) -->
+  <p>
+    <prosody rate="slow"><emphasis>context-engineering-and-tokenomics</emphasis></prosody>
+    <break time="0.5s"/>
+    Speaker: Mihir Gandhi (Backend Engineer, RudderStack) Session: WeAreDevelopers Conference India 2026 â€” Track: Data &amp; Databases (Stage 2) Related Agenda Talk: [1439] Lessons learned after 6.7T events through PostgreSQL queues | 16:10â€“16:40 Research &amp; Resource Links: RudderStack Technical Blog: Scaling PostgreSQL Queues *(From Session Slide)* RudderStack Open-Source Server Repository Mihir Gandhi's LinkedIn Profile PostgreSQL Documentation on MVCC &amp; Concurrency Control
+  </p>
+  <break time="1s"/>
+  <!-- Session: designing-resumable-websockets (32s) -->
+  <p>
+    <prosody rate="slow"><emphasis>designing-resumable-websockets</emphasis></prosody>
+    <break time="0.5s"/>
+    Speaker: Prakhar Goel (Lead Architect / Systems Engineer, Adalat AI) Session: WeAreDevelopers Conference India 2026 â€” Track: Architecture &amp; Backend (Stage 4) Related Agenda Talk: [1495] Designing Resumable Websockets | 15:30â€“16:00 Research &amp; Resource Links: Prakhar Goel's Conference Presentation &amp; Demos *(Decoded from Session Slide QR)* RFC 6455: The WebSocket Protocol Gorilla WebSocket (Go implementation) LaunchDarkly Streaming &amp; Resilient Edge Connections
+  </p>
+  <break time="1s"/>
+  <!-- Session: enterprise-ai-memory-and-llm-evaluation (36s) -->
+  <p>
+    <prosody rate="slow"><emphasis>enterprise-ai-memory-and-llm-evaluation</emphasis></prosody>
+    <break time="0.5s"/>
+    Speaker: Barun Debnath (Lead Backend / Infrastructure Architect, WEX / Seercraft) Session: WeAreDevelopers Conference India 2026 â€” Track: Architecture &amp; Backend (Stage 1 - powered by IBM) Related Agenda Talk: [1498] From TypeScript to Go: How We Cut Infra Cost 26x Without Rewriting Everything | 14:50â€“15:20 Research &amp; Resource Links: Barun Debnath's Personal Site &amp; Case Studies Kubestronout / Cloud-Native Kubernetes Infrastructure ClickHouse: Fast Open-Source Columnar Database Dragonfly: Multi-threaded Redis Alternative
+  </p>
+  <break time="1s"/>
+  <!-- Session: mcp-in-production (44s) -->
+  <p>
+    <prosody rate="slow"><emphasis>mcp-in-production</emphasis></prosody>
+    <break time="0.5s"/>
+    Pre-reading for two WeAreDevelopers Conference India 2026 sessions on taking the Model Context Protocol (MCP) past the demo stage. MCP is the open standard (originated by Anthropic, now broadly adopted by Claude, ChatGPT, VS Code, Cursor, etc.) for connecting AI applications to external tools, data sources and prompts â€” "a USB-C port for AI apps." Building a server that exposes a couple of tools over stdio is an afternoon's work. The gap between that and a server used by real, multi-tenant customers is where most of the hard problems live: authentication/authorization (MCP servers sit in OAuth flows as both client and resource server), audience validation so tokens can't be
+  </p>
+  <break time="1s"/>
+  <!-- Session: 1. Load time series dataset (e.g. hourly grid demand) (36s) -->
+  <p>
+    <prosody rate="slow"><emphasis>1. Load time series dataset (e.g. hourly grid demand)</emphasis></prosody>
+    <break time="0.5s"/>
+    Speakers: Aryan Saini, Srujan Patwardhan, Shashank Shekhar Singh, Jigyasu Session: WeAreDevelopers Conference India 2026 â€” Track: AI Models &amp; Infrastructure (Room 9 Workshop / Stage 2) Related Agenda Talks: [1440] Modern forecasting with sktime - foundation models, agents, and benchmarks | 15:30â€“17:30 (Room 9) [1416] Agentic Forecasting with sktime: Towards Autonomous Time Series Analysis | 14:00â€“14:30 (Stage 2) Research &amp; Resource Links: sktime Official Website &amp; Documentation sktime GitHub Repository
+  </p>
+  <break time="1s"/>
+  <!-- Session: observability-and-sre-for-ai-systems (143s) -->
+  <p>
+    <prosody rate="slow"><emphasis>observability-and-sre-for-ai-systems</emphasis></prosody>
+    <break time="0.5s"/>
+    Pre-reading for [1456] "We Deleted Our Observability Stack and Rebuilt It with OTEL: 12 Engineers to 4 at 20K+ clusters" â€” Yash Sharma, Kapil Gautam, Sreeram Venkitesh (DigitalOcean), Wed 25 Nov, 16:50â€“17:20, Stage 2. The agenda teaser: in 2021, DigitalOcean's internal observability hit a breaking point at 5,000 clusters â€” audit logs were being lost and metrics scraping failed under volume. By the time of this talk, DO claims the same (now 20,000+ cluster) estate is observed by a 4-person team instead of 12, after rebuilding on OpenTelemetry (OTEL). I could not find a public DigitalOcean engineering blog post, recorded talk, or write-up that confirms these specific numbers or describes the migration architecture â€” I searched for it and came up empty, so treat the headline figures as the speakers' own claim until you hear the talk. What follows below the fold is general, verifiable OTEL background, not DO-specific detail. OTEL (OpenTelemetry) is the CNCF standard for instrumenting traces, metrics, and logs behind one vendor-neutral API/SDK and a common wire protocol (OTLP), collected by the OTEL Collector (receivers â†’ processors â†’ exporters) and shipped to any backend (Prometheus, a vendor SaaS, OpenSearch, etc.). The pitch for consolidating on it at scale is usually: one instrumentation standard instead of N agents/SDKs per language and per signal type, centralized sampling/filtering in the Collector instead of per-service config sprawl, and the ability to swap backends without re-instrumenting everything â€” which is plausibly how a team shrinks headcount while scale grows: less bespoke per-service glue to maintain. OTLP â€” OpenTelemetry's wire protocol for traces/metrics/logs, transport-agnostic (gRPC/HTTP). Collector pipelines â€” receiver â†’ processor (batch, filter, sample) â†’ exporter; usually where cost/cardinality control happens. Three signals, one pipeline â€” traces, metrics, logs correlated via shared resource attributes (trace_id/span_id in logs). Cardinality explosion â€” the usual cause of "metrics scraping fails at scale"; worth listening for how DO controls label/tag cardinality. Audit log loss â€” a durability/backpressure problem, not just a monitoring one; listen for how they separated audit-critical data from best-effort telemetry.
+  </p>
+  <break time="1s"/>
+  <!-- Session: react-performance (30s) -->
+  <p>
+    <prosody rate="slow"><emphasis>react-performance</emphasis></prosody>
+    <break time="0.5s"/>
+    Intent-Driven Development / Spec-Driven Development Portal OpenSpec / SpecKit Specification Framework Kiro AI / Spec-Driven Specification Workflows Cucumber / BDD Gherkin Reference Syntax Martin Fowler on Specification by Example &amp; BDD Google Antigravity Spec-Driven Development Guide Speaker: Hari Krishnan (Principal Architect, Polemarch Tech / Backend Architect) Session: WeAreDevelopers Conference India 2026 â€” Track: DevEx &amp; Productivity (Stage 4)
+  </p>
+  <break time="1s"/>
+  <!-- Session: Using VS Code Live Server extension or npm http-server (33s) -->
+  <p>
+    <prosody rate="slow"><emphasis>Using VS Code Live Server extension or npm http-server</emphasis></prosody>
+    <break time="0.5s"/>
+    Nishant Kumar Thakur â€” Senior Computer Scientist, Adobe (GitHub: @nkthakur48) Aishwarya Mathuria â€” Computer Scientist 2, Adobe Session: WeAreDevelopers Conference India 2026 â€” Track: AI Agents (Room 8 Workshop) Related Agenda Talk: [1422] Build a Zero-Cost AI Agent in Your Browser | 10:00â€“12:00 Workshop Repository &amp; Demo: GitHub: duck-norris (Zero-Cost Browser Agent) WebGPU Hardware Report &amp; Feature Verification WebLLM / MLC-LLM Browser Inference Engine
+  </p>
+  <break time="1s"/>
+  <prosody rate="slow">Thank you for watching. Subscribe for more engineering deep dives.</prosody>
+</speak>

@@ -1,5 +1,82 @@
 
 https://audiocut.io/ fast audio
+
+
+## Eleven labs
+Emotion
+
+[weak]
+[angry]
+[bored]
+[menacing]
+[playful]
+[tired]
+[excited]
+Vocalizations
+
+[clears throat]
+[coughing]
+[chuckling]
+[sighing]
+[sniffling]
+[yawning]
+[laughing]
+[sharp exhale]
+[scoffing]
+[humming]
+[panting]
+[gasping]
+Delivery
+
+[whispering]
+[singing]
+[slowly]
+[softly]
+[pause]
+[voice breaking]
+Character
+
+[sleepy drowsy voice]
+[witch voice]
+[drunken voice]
+Sound effects
+
+[keyboard typing]
+[echoing]
+[knocking on door]
+[bell ringing]
+[phone ringing]
+[dog barking]
+[crowd cheering]
+[applause]
+[rain falling]
+[drum roll]
+[heartbeat]
+[engine starting]
+
+
+SSML Tag
+What it does
+Eleven v4 equivalent
+<break time=”1s”>
+Inserts a pause
+[pause], an ellipsis in your text, or a line break
+<prosody rate=”slow”>
+Slows down speech
+[drawn out] or [slowly]
+<prosody rate=”fast”>
+Speeds speech up
+[rushed]
+<emphasis>
+Stresses a particular word
+[shouts] or capitalizing a word
+<prosody pitch=”high”>
+Shifts pitch higher
+Emotional tags like [excited]
+<prosody pitch=”low”>
+Shifts pitch lower
+Emotional TTS tags like [softly] or [sorrowful]
+
 ## content tools 
 - scalenut: outline, high performance keywords, seo content . ai article writer. flow, heading . readability. keyword density, bloggers, seo ready . 
 ### le chat : mistral ai 

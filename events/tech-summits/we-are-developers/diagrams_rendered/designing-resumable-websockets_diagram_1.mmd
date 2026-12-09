@@ -1,0 +1,18 @@
+﻿sequenceDiagram
+    autonumber
+    actor Client
+    participant LoadBalancer as Edge LB / Redis
+    participant Server as Server Worker (Go)
+    
+    Client->>Server: Connect (Session ID, Seq: 42)
+    Server-->>Client: READY 38 (ACK last received: 38)
+    Note over Client,Server: Client resumes replay buffer from Seq 39 to 42
+    loop Real-Time Stream with Heartbeat
+        Client->>Server: Audio Chunk (Hash, Seq: 43)
+        Server-->>Client: Sampled Chunk ACK (1 in 10 chunks)
+        Client->>Server: Ping (Cadence: 1sâ€“2s)
+        Server-->>Client: Pong
+    end
+    Note over Client,Server: Network Drop / Disconnect
+    Client->>Server: Reconnect with session_id & request_id
+    Note over Server: Session State Preserved in Redis (TTL 5m)

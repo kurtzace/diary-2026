@@ -115,3 +115,23 @@
 - **OLake Fusion:** Automated Iceberg table maintenance tool with Lite, Medium, and Full tiers that converts equality deletes to position deletes and performs positional rewrites.
 - **Apache XTable:** Cross-table metadata translator (Iceberg ↔ Delta ↔ Hudi). Note: XTable does not natively translate Delta Deletion Vectors into Iceberg delete files without a `REORG ... PURGE`.
 - **GLiNER / GLiREL / REBEL / ReLiK / DeBERTa:** Modern NLP models for zero-shot NER, Relation Extraction, and fast Entity Linking (ReLiK uses DeBERTa-v3 as its Reader).
+
+
+-----
+
+
+**Data drives stories, not just numbers—previous weekend I lived it at the Cloudera Meetup!**  
+
+https://youtu.be/L2cMneBxclc
+
+The “Open Lakehouse & AI” meetup brought together engineers, architects, and open‑source contributors to unpack the latest on Apache Ozone, OLake + DuckDB, PuppyGraph, VeloDB/Doris, and Spark observability.  
+
+**Key takeaways:**  
+- Apache Ozone is shaping the storage layer for modern Iceberg lakehouses.  
+- OLake + DuckDB on Lambda shows a lightweight path for AI‑native analytics.  
+- PuppyGraph’s ontology graph turns thousands of tables into a queryable graph without ETL.  
+- DataFlint turns Spark History Server logs into actionable performance insights.  
+
+These sessions reinforced my view that building data platforms is as much about practical tooling as about vision—every new component must solve a real operational pain point.  
+
+#DataEngineering #Lakehouse #OpenSource #Spark #AI #TechCommunity

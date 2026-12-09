@@ -1,0 +1,14 @@
+﻿flowchart TD
+    subgraph BCW["Browser Client Window"]
+        UI[Character UI & Audio Visualizer]
+        STT[Web Speech Recognition / Whisper.wasm] --> LLM[In-Browser LLM Engine<br/>Gemma-2B 4-bit via WebLLM / WebGPU]
+        LLM --> TTS[SpeechSynthesis / Web Audio Stream]
+        LLM <--> MEM[Local Memory & Session Store<br/>IndexedDB / localStorage]
+        LLM <--> TOOLS[Client Tools & Hands<br/>DOM Scraper, Local Search, Canvas]
+    end
+    subgraph Client Hardware
+        LLM -->|Direct Compute Calls| GPU[Local GPU via WebGPU API<br/>Vulkan / Metal / DirectX 12]
+    end
+    subgraph Hosting
+        STATIC[GitHub Pages / Static CDN<br/>Cost: $0.00] -->|Serves Static HTML/JS| BCW
+    end

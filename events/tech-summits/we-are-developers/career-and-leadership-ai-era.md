@@ -1,67 +1,139 @@
-# The Last Generation to Learn It the Hard Way — pre-reading
+﻿# Too Many Agents: Deciding When to Use Agents, MCP Tools, Skills, Prompt or Just a Script
 
-**Note on sourcing:** live web search (DuckDuckGo/Bing via WebFetch) was blocked by CAPTCHA
-challenges during this research, so panelist bios below are cross-referenced only against
-their *other* sessions in the same WeAreDevelopers India 2026 agenda (verifiable), plus one
-general-knowledge note on Wolfgang Platz flagged explicitly as such. Treat unflagged specifics
-as agenda-sourced, not independently verified online.
+## Handwritten / OCR Notes
 
-## Overview
+> Full OCR transcription for this talk is available in `ocr_transcriptions.json` under the relevant page entries (e.g., `page_21`, `page_22`).
 
-[1523] "The Last Generation to Learn It the Hard Way: What Comes Next for Engineering in India" —
-panel, Wed 25 Nov, 15:30-16:00, Mainstage. Panelists: Bharat Sharma, Wolfgang Platz, Aditya Dua,
-Prerit Munjal. Teaser: "For twenty years, the advantage here was scale and execution — more
-engineers, delivering more, faster. Both are now cheap. This panel asks what developers in India
-build their careers on instead."
+## Research & Resource Links
 
-The thesis is blunt: the Indian IT-services value proposition for two decades has been
-*headcount × delivery speed*. AI coding agents are compressing both — a small team with agents
-can now out-deliver a large offshore team on routine work — so the panel's real question is what
-differentiates an Indian engineer's career when "more hands, faster shipping" stops being scarce.
+- [Model Context Protocol (MCP) Specification](https://modelcontextprotocol.io/)
+- [Anthropic Building Effective Agents Guide](https://www.anthropic.com/research/building-effective-agents)
+- [OpenAI Swarm / Multi-Agent Orchestration Patterns](https://github.com/openai/swarm)
+- [LangChain LangGraph: Multi-Agent Architectures](https://langchain-ai.github.io/langgraph/)
+- [Comcast Open Source Technology](https://github.com/Comcast)
+- [FastMCP Framework for Python & TypeScript](https://github.com/jlowin/fastmcp)
 
-## Who's on stage (cross-referenced from their own talks in this agenda)
+**Speaker:** Suriyaa Thiyagarajan (Principal Engineer / Architect, Comcast)  
+**Session:** WeAreDevelopers Conference India 2026 â€” Track: AI Agents (Stage 4)  
+**Related Agenda Talk:** [1454] Too Many Agents: Deciding When to Use Agents, MCP Tools, Skills, Prompt or Just a Script | 12:50â€“13:20  
+**Research & Resource Links:**
+- [Model Context Protocol (MCP) Specification](https://modelcontextprotocol.io/)
+- [Anthropic Building Effective Agents Guide](https://www.anthropic.com/research/building-effective-agents)
+- [OpenAI Swarm / Multi-Agent Orchestration Patterns](https://github.com/openai/swarm)
+- [LangChain LangGraph: Multi-Agent Architectures](https://langchain-ai.github.io/langgraph/)
+- [Comcast Open Source Technology](https://github.com/Comcast)
+- [FastMCP Framework for Python & TypeScript](https://github.com/jlowin/fastmcp)
 
-- **Bharat Sharma** also gives [1417] "AI Is the Easy Part: Why Faster Engineers Don't Make Faster
-  Businesses" (Wed 17:30, Mainstage) — his angle is that AI has made *coding* faster without making
-  *customer delivery* faster, i.e. the bottleneck moved from code output to everything around it
-  (decisions, process, org design). Expect him to push the panel past "learn to prompt better."
-- **Wolfgang Platz** also gives [1508] "The AI-Powered Solopreneur: Building a Business in the Age
-  of AI" (Wed 14:50, Mainstage). General knowledge, not browsed this session: he is the founder of
-  Tricentis (continuous testing/software quality) and now invests via Katharo Ventures — expect an
-  entrepreneurship/high-leverage-individual framing: AI lets one person or a tiny team own a full
-  business, which is a different answer than "climb the ladder inside a services org."
-- **Aditya Dua** (GitHub, Senior Manager – Field Services per the schedule listing) also gives
-  [1483] "The Dream Team You Didn't Know You Had — Multi-Model, Multi-Agent, One Software
-  Lifecycle" (Thu 10:40, Mainstage) — his angle is the shape of engineering work itself changing as
-  multiple models/agents get orchestrated across the SDLC, which bears on what *skills* stay scarce.
-- **Prerit Munjal** also gives [1490] "AI at the Door, Turning 'Tech Debt Panic' into 'Tech Debt
-  Repairs'" (Wed 16:00, Mainstage) — his lens is observability/signal overload at scale, a more
-  infra-and-ops angle on where human judgment still matters.
+---
 
-## Themes/vocabulary to listen for
+## 1. Overview & Problem Statement
 
-- "Scale and execution" as a commoditized value prop vs. judgment, architecture, and taste as the
-  scarce ones
-- Shift from IC-as-headcount to IC-as-multiplier (one senior engineer directing several agents)
-- Where "last generation to learn it the hard way" cuts both ways: hard-won debugging/production
-  instinct as a moat vs. as a skill nobody will need to relearn
-- Entrepreneurship/solopreneurship as an explicit alternative career track to climbing a services org
+As multi-agent systems exploded into mainstream engineering, teams began turning every software task into an autonomous agent loop. The result has been catastrophic operational overhead: runaway token expenses, cascading database connection exhaustion, non-deterministic latency spikes, and unmaintainable multi-agent meshes.
 
-## Connects to your work
+At Comcast, an outage caused by unconstrained autonomous agents bombarding databases highlighted the fundamental lesson: **Most workflows do not need an agent.** Engineering teams must employ a rigorous, disciplined decision hierarchy to select the simplest, safest, and most deterministic abstraction.
 
-You've already made one version of this transition once — from Infosys offshore delivery
-(ANZ, NAB, Westpac, Bank of America, Visa, Commonwealth Bank) into a Technical
-Expert/Architect role at Société Générale, and now into an AI-tooling-building role at Cisco
-(FastMCP onboarding agent, Bedrock prompt management, AI code review). This panel is
-effectively asking what the *next* repositioning looks like for someone exactly in your position.
+![ diagram 1](diagrams_rendered/career-and-leadership-ai-era_diagram_1.png)
 
-Questions worth bringing in:
-1. You moved from "ship features" to "own architecture" once already — is the next move
-   "own agent/tool platforms for your org" (what you're already doing) or something more
-   external/entrepreneurial (Platz's solopreneur framing)?
-2. If multi-agent orchestration (Dua's framing) becomes the default SDLC, does 17 years of
-   full-stack breadth (.NET, Java, React, Python, Android) become more or less valuable than deep
-   specialization in one layer?
-3. Sharma's claim is the bottleneck moved from code to "everything around it" — does that match
-   what you've seen at Cisco, where your own hackathon/prototype work (bug investigation,
-   compliance assistant) was aimed at exactly those surrounding processes, not raw code output?
+---
+
+## 2. On-the-Ground Notes & Insights (From Slides & Handwritten Notes)
+
+*Directly captured from Suriyaa Thiyagarajan's talk (Stage 4, slide photos pp. 21â€“22, handwritten notes pp. 38â€“39):*
+
+### Act 3: Stop at the First Yes â€” The Four Questions (in Order)
+1. **Can I write the steps down?** $\rightarrow$ **Write a script.**
+2. **Is it one judgment on text or data?** $\rightarrow$ **A single prompt will do.**
+3. **Is it a known procedure that needs some judgment?** $\rightarrow$ **Package it as a skill.**
+4. **Is the path truly unknown, and a mistake recoverable?** $\rightarrow$ **Now, an agent.**
+- *Separately:* **Will many callers reuse it?** $\rightarrow$ **Expose it as a typed MCP tool.**
+- *The Golden Safety Rule:* **Can't undo it? The agent advises. A human approves.**
+
+### Act 4: Multi-Agent Decisions â€” Before You Add Agent Number Two
+Run through four strict boundary tests before splitting into multiple agents:
+- **Test 1: Different permissions?** A separate trust/authorization boundary justifies a separate agent.
+- **Test 2: Different context?** Work that would overflow or confuse a single context window.
+- **Test 3: Real parallel work?** Independent subtasks that can safely execute concurrently.
+- **Test 4: Different owner?** A team that must independently build, ship, and evaluate it on its own.
+- **Rule of Thumb:** *Passed none? Keep one agent and give it another tool or a skill.*
+
+### Real-World Incident Case Study: Comcast Outage
+- Architecture had decomposed operations into six distinct agents: **Planner $\rightarrow$ Collector $\rightarrow$ Analyzer $\rightarrow$ Remediator $\rightarrow$ Reviewer $\rightarrow$ Reporter**.
+- During an incident triage, all agents independently queried production databases in uncontrolled retry loops, saturating connection pools and CPU, triggering a massive downstream outage.
+- **Key Takeaways:**
+  - Enforce **bounded capabilities** and **budgets in code** (hard limits on max LLM turns, tool invocation counts, retry ceilings, and spend).
+  - Use **narrow typed tools** instead of open-ended database or shell access.
+  - Implement **stop orders** and circuit breakers.
+
+### Tool & MCP Hygiene (pp. 38â€“39)
+- **Tool Descriptions:** Must clearly articulate *intent*, *when to use*, *when NOT to use*, *expected result format*, and *what to do when unsure*.
+- **Structured Error Messages:** Return machine-parseable error responses to guide agent recovery without hallucination:
+  ```json
+  {
+    "error": "INSUFFICIENT_FUNDS_OR_INVALID_TIER",
+    "message": "User balance $42.00 is below minimum transaction threshold $50.00.",
+    "why": "Transaction rejected by core payment ledger.",
+    "retryable": false,
+    "next_steps": ["Prompt user for alternative payment method", "Abort checkout flow"],
+    "do_not": ["Do not retry payment with the same card"]
+  }
+  ```
+- **Harnessing & Splitting Tools:**
+  - Avoid tool sprawl (e.g., exposing 11 distinct refund tools confuses LLM tool choice).
+  - Bundle into a single harness tool: `refund(action: 'full' | 'partial' | 'to_wallet')`.
+  - Split single vs. bulk actions to **limit blast radius**.
+- **Destructive Operations:**
+  - Enforce **Plan $\rightarrow$ Confirm $\rightarrow$ Apply** pattern.
+  - Generate a `plan_id` via a dry-run tool with an expiration time (e.g., expires in 5 minutes).
+  - Executing tool requires `plan_id` and explicit human approval token (`approval_id`).
+
+### The Agentic Lifecycle: Trace, Record, Measure, Replay
+- Agents must **earn autonomy** through real-world evaluation benchmarks:
+  $$\text{Capture trace of failed run} \longrightarrow \text{Classify error} \longrightarrow \text{Add to Eval suite} \longrightarrow \text{Fix in code/tool} \longrightarrow \text{Rerun} \longrightarrow \text{Promote to higher autonomy}$$
+- Record token burn, retries, step latency, and budget compliance across every run.
+
+---
+
+## 3. Deep-Dive Comparison: Abstraction Matrix
+
+| Abstraction | Latency | Determinism | Cost / Run | Best For | Failure Mode |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Script (Bash/Python/Go)** | Sub-millisecond | 100% Deterministic | \$0.00 | Data formatting, API syncing, file transformations | Syntax errors, unhandled exceptions |
+| **Single Prompt** | 500ms â€“ 2s | High (with JSON Schema) | \$0.0005 â€“ \$0.01 | Summarization, sentiment analysis, entity extraction | Hallucinated facts, prompt drift |
+| **Skill (SOP / Recipe)** | Variable | Medium-High | \$0.01 â€“ \$0.05 | Structured multi-step workflows guided by human steps | Step skips, misinterpreting instructions |
+| **MCP Tool** | Fast (RPC/HTTP) | Deterministic code execution | \$0.00 | Providing external read/write capabilities to LLMs | Schema mismatch, permission escalation |
+| **Autonomous Agent** | Seconds to minutes | Low (Probabilistic) | \$0.05 â€“ \$2.00+ | Truly open-ended exploration with ambiguous paths | Infinite loops, token exhaustion, DB hammering |
+
+---
+
+## 4. Architectural Patterns & Guardrails
+
+### The Circuit Breaker & Budget Guard
+```python
+class AgentExecutionBudget:
+    def __init__(self, max_turns=10, max_cost_usd=0.50, max_retries=3):
+        self.max_turns = max_turns
+        self.max_cost_usd = max_cost_usd
+        self.max_retries = max_retries
+        self.current_turns = 0
+        self.current_cost = 0.0
+
+    def record_turn(self, tokens_in: int, tokens_out: int, cost_per_1k: float):
+        self.current_turns += 1
+        self.current_cost += ((tokens_in + tokens_out) / 1000) * cost_per_1k
+        if self.current_turns > self.max_turns:
+            raise RuntimeError("BudgetExceeded: Maximum agent turns reached.")
+        if self.current_cost > self.max_cost_usd:
+            raise RuntimeError("BudgetExceeded: Spend ceiling reached.")
+```
+
+---
+
+## 5. Summary & Actionable Checklist
+
+1. **Default to the lowest abstraction:** If it can be a script, write a script. Only escalate to an agent when the path is unknown and errors are non-fatal.
+2. **One agent until proven otherwise:** Do not add a second agent unless you have differing trust boundaries, disjoint context spaces, true parallel execution, or separate team ownership.
+3. **Equip tools with descriptive, defensive schemas:** Explain when not to use them and return structured recovery guidance on failures.
+4. **Implement Plan-Confirm-Apply for destructive actions:** Never give autonomous agents direct mutation rights without human-in-the-loop confirmation.
+
+
+
