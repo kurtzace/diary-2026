@@ -220,3 +220,77 @@ Architectural Best Practices to Watch
 Observability Tools: Combining infrastructure monitoring (OpenTelemetry, Prometheus, Grafana) with AI-specific platforms (Langfuse, Arize Phoenix, OpenLIT) gives teams end-to-end visibility into prompts, retrieved context, latency, and token usage.
 
 
+
+------
+
+
+September 2026 Open Source For You magazine article covering LLM gateways, tracing, and observability:
+• LLM Gateways ("Everything goes through one door"): Recommends routing model calls through a gateway like LiteLLM, Envoy AI Gateway, or Kong AI instead of calling providers directly. It centralizes routing, caching, tracing, budgets, and alerts, making model swaps and spend limits much easier to manage.
+• Traces First: Highlights OpenTelemetry semantic conventions for generative AI (such as model names, token counts, temperature, finish reasons, and tool calls). Placing LLM spans alongside HTTP and database spans (in tools like Tempo or Jaeger) gives end-to-end visibility without a separate dashboard.
+• Conversation & Retrieval Observability: Notes Langfuse (self-hosted on Postgres and ClickHouse) for session grouping, prompt versioning, per-user cost tracking, and human feedback, alongside Arize Phoenix for debugging retrieval issues in RAG pipelines.
+• Config & Code Snippets: Shows example YAML/JSON settings for LiteLLM (caching, budgets, alerts, fast/heavy model tiers), Docker Compose setup for Langfuse, and Python code using traceloop-sdk (Traceloop.init() and @workflow) to trace a claim summarization workflow.
+
+
+# 1. LiteLLM Configuration (YAML)
+```
+model_list:
+  - model_name: fast-tier
+    litellm_params:
+      model: openai/qwen2.5-7b-instruct
+      api_base: http://cluster.local
+      api_key: os.environ/INTERNAL_KEY
+
+  - model_name: heavy-tier
+    litellm_params:
+      model: anthropic/claude-sonnet-4-6
+      api_key: os.environ/ANTHROPIC_KEY
+
+litellm_settings:
+  callbacks: ["otel", "langfuse"]
+  cache: true
+  cache_params:
+    type: redis
+    host: redis.platform.svc.cluster.local
+    ttl: 3600
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  max_budget: 250000
+  budget_duration: 30d
+  alerting: ["slack"]
+```
+---
+
+# 2. OpenLLMetry / Traceloop Instrumentation (Python)
+```
+from traceloop.sdk import Traceloop
+from traceloop.sdk.decorators import workflow
+
+Traceloop.init(
+    app_name="claims-assistant",
+    api_endpoint="http://otel-collector.platform:4318",
+)
+
+@workflow(name="summarise_claim")
+def summarise_claim(case_id: str, document: str):
+    context = vector_store.search(document, top_k=5)
+    return llm.invoke(
+        system=SUMMARY_PROMPT,
+        user=f"{context}\n\n{document}",
+    )
+
+---
+```
+# 3. Langfuse Docker Compose Service (YAML)
+```
+services:
+  langfuse:
+    image: langfuse/langfuse:latest
+    depends_on: [postgres, clickhouse]
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:${PG_PASS}@postgres:5432/langfuse
+      CLICKHOUSE_URL: http://clickhouse:8123
+
+```
