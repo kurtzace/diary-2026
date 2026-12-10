@@ -39,7 +39,9 @@ Log Centralization
 • Grafana Loki: A horizontally scalable, highly available log aggregation system.
 
 
-```
+## ai devops
+
+```mermaid
 flowchart TD
     subgraph Core["DevOps Loop"]
         direction TB
