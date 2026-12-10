@@ -88,3 +88,37 @@ flowchart TD
 <img src="https://i.ibb.co/dwmFYT2H/17968903343697472396900964284434.jpg" alt="17968903343697472396900964284434" border="0">
 
 
+The selected section of the magazine breaks down DevOps lifecycle phases and the open-source tools used in each stage:
+• Plan and discover: Covers architectural decisions, requirements gathering, issue tracking, and service/software catalogues (Backstage, Plane, OpenProject, Git, and Architecture Decision Records).
+• Develop: Focuses on version control, local dev environments, and automated dependency updates (Git, Gitea, GitLab CE, and Renovate).
+• Test: Checks software quality, functionality, performance, and runtime web security before release (JUnit, pytest, Playwright, Selenium, and OWASP ZAP).
+• Secure: Adds "shift-left" security checks like container/IaC scanning, SBOM generation, and signing (Trivy, Syft, Grype, Cosign, Snyk Community, and Checkov).
+• Package and registry: Stores and manages binaries, container images, Helm charts, and packages (Harbor, OCI Registries, and Nexus Repository OSS).
+• Provision: Manages cloud and on-premises infrastructure as code (OpenTofu).
+The selected section of the magazine page breaks down open-source tools and practices across key DevOps and cloud-native areas:
+
+Deploy and Release
+
+• Argo CD / Flux: GitOps tools for Kubernetes that sync cluster state with Git configurations, support pull-based zero-incoming-port setups, and allow quick rollbacks.
+• Argo Rollouts: Progressive delivery controller for Kubernetes supporting canary, blue-green deployments, and automated metric analysis.
+• Helm: Kubernetes package manager for parameterizing, packaging, versioning, and deploying microservice manifests.
+
+Operate and Observe
+
+• OpenTelemetry (OTel): Vendor-neutral framework with unified APIs, SDKs, and collectors for metrics, traces, and logs.
+• Prometheus / Grafana: Prometheus collects time-series metrics; Grafana visualizes them through dashboards and alerts.
+• Loki / Tempo / Jaeger / Alertmanager: Tools for log aggregation, distributed tracing, and alert routing/deduplication.
+• Vector: High-performance log/metrics collector and forwarder written in Rust.
+
+CI Automation and Cloud-Native Platform
+
+• Jenkins / Tekton / GitLab CI: Automation engines for CI/CD tasks like compilation, testing, container creation, and security checks.
+• Buildpacks / Kaniko: Build OCI-compliant container images without needing a root Docker daemon in CI environments.
+• Kubernetes / Podman: Core container runtime and orchestration tools for scheduling, managing, and scaling microservices.
+
+Cross-Cutting Dimensions
+
+• OPA (Open Policy Agent) & Kyverno: Policy-as-code engines to validate, mutate, and enforce security guardrails across Kubernetes resources and pipelines.
+• Kubecost & CloudZero: FinOps tools providing real-time cost visibility and resource allocation insights.
+• DORA Metrics: Tracks delivery performance using deployment frequency (DF), lead time for changes (LTFC), change failure rate (CFR), and mean time to restore (MTTR).
+• AI-Enabled DevOps: Highlights faster feedback loops, lower cognitive load via summarization, earlier defect detection, improved incident correlation, higher automation coverage, and better developer experience when paired with strong platform engineering.
