@@ -82,6 +82,5 @@ flowchart TD
     style Loop fill:#e3f2fd,stroke:#1565c0,stroke-width:3px,color:#0d47a1
     style Rocket fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
     style Core fill:#f8fafc,stroke:#90a4ae,stroke-width:2px
-
-
 ```
+
