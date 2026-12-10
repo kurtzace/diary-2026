@@ -536,3 +536,24 @@ spec:
     - Egress
   egress: [] # Denies all outbound traffic by default
 ```
+
+
+## To save money on LLM deployments, 
+
+combine the three core strategies from the article with batch processing and output token caps across your endpoints.
+
+Strategies from the Article ("Use less money")
+
+• Route by difficulty: Send simple tasks like classification, extraction, routing, and reformatting to a smaller, cheaper model (such as a self-hosted 7B or 8B model). Reserve expensive frontier models strictly for complex reasoning, which routinely halves the bill.
+• Implement caching: Use exact-match caching at the gateway for repeated queries to eliminate redundant costs. You can also add semantic caching with a strict similarity threshold so similar queries reuse cached answers without hurting accuracy.
+• Trim your context: Audit your RAG pipelines and conversation histories to remove unnecessary data. Pulling five relevant chunks instead of twenty and summarizing older chat turns can cut input tokens by around 60 percent with no drop in quality.
+• Track unit economics: Tag every gateway request with the team, service, and environment, and record input, output, and cached tokens in Prometheus and Langfuse. Set budget alerts at 70 percent and apply hard spending caps on non-production environments.
+
+Additional Cost-Saving Habits
+
+• Use Batch APIs for async workloads: Group non-urgent tasks—such as offline evaluations, document processing, nightly summaries, and data labeling—into batch jobs instead of real-time calls. Major providers offer a 50% discount on input and output tokens for batch requests completed within a 24-hour window.
+• Cap output tokens per endpoint: Output tokens typically cost 3x to 5x more than input tokens, and runaway responses drain budgets quickly. Set a strict max_tokens (or max_output_tokens) parameter tailored to each endpoint's exact need (e.g., 15 tokens for classification, 150 for summaries) rather than leaving it unrestricted.
+• Enforce concise system prompts: Pair hard token caps with explicit formatting rules like "Respond in JSON only" or "Answer in under 50 words". This prevents the model from wasting tokens on conversational filler or getting cut off mid-sentence when hitting your cap.
+If you'd like to tailor this to your setup, let me know:
+• Which LLM provider or self-hosted stack you are using
+• Your primary endpoint workloads (e.g., chat, RAG, extraction, batch jobs)
