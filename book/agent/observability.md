@@ -294,3 +294,245 @@ services:
       CLICKHOUSE_URL: http://clickhouse:8123
 
 ```
+
+
+This magazine spread from the September 2026 issue of Open Source For You outlines practical architecture, observability, evaluation, and security practices for deploying Large Language Models (LLMs) in production.
+
+1. System Architecture & Observability
+
+• AI Gateway (LiteLLM): Acts as a central routing layer between user-facing applications (Claims Assistant, Support Draft, Internal Search) and backend models (self-hosted vLLM/Ollama or commercial APIs), handling routing, guardrails, caching, and budgets.
+• Data Residency: Verify telemetry settings on every tool you install to avoid accidentally sending usage statistics to vendor endpoints in air-gapped environments.
+• Key Metrics: Track time-to-first-token (TTFT) separately from total latency, measure token counts as a distribution rather than a mean, monitor cache hit rates, check tool call depth, and watch GPU memory and KV cache utilization instead of CPU.
+• Observability Stack: Tools like OpenTelemetry (OTel) Collector, Langfuse, and Prometheus/Grafana sit beneath the gateway to trace and monitor system behavior.
+
+2. Continuous Evaluation (Evals)
+
+• Prioritize Evals Early: Skipping evaluations early on leads to silent prompt degradation over time as multiple team members make small edits without a baseline.
+• CI & Production Testing: Run a fixed evaluation dataset against every prompt change in CI (blocking merges if scores drop) and run separate evaluations in production on actual user queries.
+• Recommended Tools: Use Promptfoo as a CI-friendly linter in GitHub Actions, Ragas for retrieval faithfulness and context relevance scores, and DeepEval for pytest-style testing.
+
+3. Security & Prompt Injection Defense
+
+• Direct vs. Indirect Injection: Direct injection comes from a user typing malicious instructions into a chat box, while indirect injection hides instructions inside external documents, web pages, emails, or databases fetched during retrieval.
+• Defense-in-Depth: Keep system instructions and untrusted content in separate message roles, run classifiers like Llama Guard or Prompt Guard at the gateway, and assume malicious text will eventually get through.
+• Limiting Blast Radius: Run tool calls with the end user's permissions rather than a broad service account, require confirmation for writes, enforce hard limits on deletions, sandbox code execution (using gVisor or Firecracker), and deny network egress by default from inference workloads.
+
+---
+
+
+The selected magazine spread (from Open Source For You, September 2026) highlights an end-to-end production AI architecture spanning AI gateways, model serving, observability, evaluation, and security.
+Below is a breakdown of the open-source tools mentioned across the diagram and article text, complete with installation commands and basic code snippets.
+
+1. AI Gateway & Routing
+
+The diagram places LiteLLM at the center between applications (Claims Assistant, Support Draft, Internal Search) and model providers to handle routing, guardrails, caching, and budgets.
+• LiteLLM: Acts as a unified proxy that translates OpenAI-format API calls into over 100+ LLM provider formats while tracking spend and rate limits.
+• Install:bash
+pip install 'litellm[proxy]'
+Use code with caution.
+• Usage Snippet (Proxy Config & Python):yaml# 1. LiteLLM Configuration (YAML)
+
+```
+model_list:
+  - model_name: fast-tier
+    litellm_params:
+      model: openai/qwen2.5-7b-instruct
+      api_base: http://cluster.local
+      api_key: os.environ/INTERNAL_KEY
+
+  - model_name: heavy-tier
+    litellm_params:
+      model: anthropic/claude-sonnet-4-6
+      api_key: os.environ/ANTHROPIC_KEY
+
+litellm_settings:
+  callbacks: ["otel", "langfuse"]
+  cache: true
+  cache_params:
+    type: redis
+    host: redis.platform.svc.cluster.local
+    ttl: 3600
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  max_budget: 250000
+  budget_duration: 30d
+  alerting: ["slack"]
+
+---
+
+# 2. OpenLLMetry / Traceloop Instrumentation (Python)
+from traceloop.sdk import Traceloop
+from traceloop.sdk.decorators import workflow
+
+Traceloop.init(
+    app_name="claims-assistant",
+    api_endpoint="http://otel-collector.platform:4318",
+)
+
+@workflow(name="summarise_claim")
+def summarise_claim(case_id: str, document: str):
+    context = vector_store.search(document, top_k=5)
+    return llm.invoke(
+        system=SUMMARY_PROMPT,
+        user=f"{context}\n\n{document}",
+    )
+
+---
+
+# 3. Langfuse Docker Compose Service (YAML)
+services:
+  langfuse:
+    image: langfuse/langfuse:latest
+    depends_on: [postgres, clickhouse]
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:${PG_PASS}@postgres:5432/langfuse
+      CLICKHOUSE_URL: http://clickhouse:8123
+
+# config.yaml
+model_list:
+  - model_name: local-llama
+    litellm_params:
+      model: ollama/llama3
+      api_base: http://localhost:11434
+Use code with caution.
+python
+import openai
+
+# Point standard OpenAI client to your local LiteLLM proxy
+client = openai.OpenAI(api_key="sk-1234", base_url="http://0.0.0")
+response = client.chat.completions.create(
+    model="local-llama",
+    messages=[{"role": "user", "content": "Draft a support reply."}],
+)
+Use code with caution.
+
+2. Self-Hosted Model Serving
+
+The top-right section of the diagram shows self-hosted inference engines used alongside commercial APIs.
+• vLLM: A high-throughput, memory-efficient inference engine (using PagedAttention) designed for production GPU serving.
+• Install & Serve:bash
+pip install vllm
+vllm serve meta-llama/Meta-Llama-3-8B-Instruct --port 8000
+Use code with caution.
+• Ollama: A lightweight runner for packaging and serving local LLMs with minimal setup, ideal for local development or smaller deployments.
+• Install & Run:bash
+curl -fsSL https://ollama.com | sh
+ollama run llama3
+Use code with caution.
+
+3. Observability & Telemetry
+
+The bottom of the diagram connects the gateway to tools that track latency (Time to First Token), token distributions, cache hit rates, and GPU memory.
+• Langfuse: An open-source LLM engineering platform for tracing prompts, sessions, token costs, and latency.
+• Install & Snippet:bash
+pip install langfuse
+Use code with caution.
+python
+from langfuse.decorators import observe
+
+
+@observe()
+def run_assistant(query: str):
+  # Your LLM call here is automatically traced
+  return "Response"
+Use code with caution.
+
+* **OpenTelemetry (OTel) Collector:** A vendor-agnostic proxy that receives, processes, and exports telemetry data (traces and metrics) from your AI gateway to backends.
+* **Run via Docker:**
+  ```bash
+  docker run -p 4317:4317 -p 4318:4318 \
+    -v $(pwd)/otel-config.yaml:/etc/otelcol/config.yaml \
+    otel/opentelemetry-collector:latest
+• Prometheus & Grafana: Prometheus scrapes time-series metrics (such as vLLM KV cache usage and request latency), while Grafana visualizes them on dashboards.
+• Prometheus Config Snippet (prometheus.yml):yaml
+scrape_configs:
+  - job_name: 'vllm'
+    static_configs:
+      - targets: ['localhost:8000'] # Scrapes vLLM /metrics endpoint
+Use code with caution.
+
+4. Automated Evaluation (CI/CD)
+
+The article emphasizes running automated evals on every prompt change to prevent silent quality degradation.
+• Promptfoo: A CLI-friendly testing framework designed to run prompt evaluations in CI pipelines like a linter.
+• Install & Snippet:bash
+npm install -g promptfoo
+npx promptfoo init
+Use code with caution.
+yaml
+# promptfooconfig.yaml
+prompts: ["Summarize this ticket: {{ticket}}"]
+providers: ["openai:gpt-4o-mini"]
+tests:
+  - vars:
+      ticket: "Login fails with 500 error"
+    assert:
+      - type: contains
+        value: "500"
+Use code with caution.
+• Ragas: An evaluation framework tailored for Retrieval-Augmented Generation (RAG) pipelines, measuring faithfulness and context relevance.
+• Install & Snippet:bash
+pip install ragas
+Use code with caution.
+python
+from datasets import Dataset
+from ragas import evaluate
+from ragas.metrics import context_precision, faithfulness
+
+data = Dataset.from_dict({
+    "question": ["What is the refund policy?"],
+    "answer": ["Refunds are allowed within 30 days."],
+    "contexts": [["Customers may request a full refund within 30 days."]],
+})
+score = evaluate(data, metrics=[faithfulness, context_precision])
+Use code with caution.
+
+* **DeepEval:** A `pytest`-style unit testing framework for LLM outputs.
+* **Install & Snippet:**
+  ```bash
+  pip install deepeval
+python
+from deepeval import assert_test
+from deepeval.metrics import AnswerRelevancyMetric
+from deepeval.test_case import LLMTestCase
+
+
+def test_support_bot():
+  metric = AnswerRelevancyMetric(threshold=0.8)
+  test_case = LLMTestCase(
+      input="Reset password", actual_output="Click Forgot Password."
+  )
+  assert_test(test_case, [metric])
+Use code with caution.
+
+5. Security, Guardrails & Sandboxing
+
+The right-hand page covers defending against prompt injection and isolating untrusted code execution.
+• Llama Guard / Prompt Guard: Specialized classifier models that screen user inputs and model outputs for jailbreaks, prompt injections, and unsafe content before reaching the main LLM.
+• Usage via Ollama:bash
+ollama run llama-guard3
+Use code with caution.
+• gVisor & Firecracker: Sandboxing runtimes used to isolate arbitrary code generated by AI agents so it cannot access the host OS or network.
+	• gVisor (runsc): Intercepts application system calls in user space for container isolation.bash
+# Run a network-isolated Docker container using the gVisor runtime
+docker run --runtime=runsc --network=none alpine echo "Isolated execution"
+Use code with caution.
+	• Firecracker: Launches lightweight microVMs with minimal overhead for hardware-level isolation.
+• Kubernetes NetworkPolicy: Restricts pod-level network traffic (such as denying egress from inference workloads to prevent data exfiltration).
+• Snippet (from the article):yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-egress-restricted
+  namespace: llm-apps
+spec:
+  podSelector:
+    matchLabels:
+      app: agent-runner
+  policyTypes:
+    - Egress
+  egress: [] # Denies all outbound traffic by default
+```
