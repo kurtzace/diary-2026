@@ -37,3 +37,49 @@ Log Centralization
 
 • ELK Stack: A combination of Elasticsearch, Logstash, and Kibana used for collecting, parsing, and visualizing log data.
 • Grafana Loki: A horizontally scalable, highly available log aggregation system.
+
+
+```
+flowchart TD
+    subgraph Core["DevOps Loop"]
+        direction TB
+        Loop((("<b>DevOps Loop</b><br/>Continuous Lifecycle")))
+        Auto["⚙️ <b>Automation</b>"]
+        Cloud["☁️ <b>Cloud Native</b><br/>Kubernetes, Helm, GitOps"]
+        CI["</> <b>Continuous Integration</b><br/>& Progressive Delivery"]
+        Sec["🛡️ <b>Security Compliance</b><br/>SAST/DAST, SBOMs, Policy as Code"]
+
+        Loop <--> Auto
+        Loop <--> Cloud
+        Loop <--> CI
+        Loop <--> Sec
+    end
+
+    Rocket["🚀 <b>AI-Based Open Source Tools</b><br/>Code Gen, Test Creation, Incident Triage,<br/>Root-Cause Analysis & OpenTelemetry"]
+
+    Rocket ==>|"Accelerates & Enhances"| Core
+
+    subgraph Pillars["Modern DevOps Strategies"]
+        direction LR
+        P1["<b>Platform Engineering</b><br/>Internal Developer Platforms &<br/>Reusable Paved Roads"]
+        P2["<b>Outcome Metrics</b><br/>DORA Delivery + Reliability,<br/>Security & Business Value"]
+    end
+
+    Core --> Pillars
+
+    subgraph Goals["Key DevOps Outcomes"]
+        direction LR
+        G1["Improved Deployment Frequency"]
+        G2["Faster Time to Market"]
+        G3["Lower Failure Rates"]
+        G4["Faster Crash Recovery"]
+    end
+
+    Pillars --> Goals
+
+    style Loop fill:#e3f2fd,stroke:#1565c0,stroke-width:3px,color:#0d47a1
+    style Rocket fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
+    style Core fill:#f8fafc,stroke:#90a4ae,stroke-width:2px
+
+
+```
