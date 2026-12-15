@@ -327,3 +327,8 @@ real-time AI tasks, including generating text, images, and videos, retrieving in
 ---
 
 msg91 was offering 600 usd of LLM credits for 1 day!
+
+---
+
+Shoutout to @Manoj Ramchandari https://www.linkedin.com/in/manojramchandani-juniper/ who met me at NetApp stall and Siddhant Singhvi
+ who accompanied me on both the days https://www.linkedin.com/in/sidsinghvi/ 
