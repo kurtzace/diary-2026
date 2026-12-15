@@ -35,3 +35,9 @@ Lower Ground Floor, 2A West Tower, Embassy Tech Village, Outer Ring Road, Devara
 
 
 https://github.com/microsoft/Generative-AI-for-beginners-dotnet
+
+
+
+Four talks at a Bengaluru .NET meetup: ComicFire turns a brand brief into content; modern C# explores extension indexers and JSON polymorphism; .NET AI apps use IChatClient and Semantic Kernel; and spec-first delivery keeps people reviewing AI-generated code and tests. [Read the recap](https://github.com/kurtzace/diary-2026/tree/main/events/tech-summits/devon-envision-2026) 
+
+Special thanks to https://www.linkedin.com/in/mithunshanbhag/ for igniting the entrepreneurial spirit within the experienced technical minds.

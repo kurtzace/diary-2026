@@ -100,4 +100,3 @@ The slide uses **ADLC** for its proposed AI-native delivery lifecycle. The acron
 - [Semantic Kernel agent orchestration](https://learn.microsoft.com/en-us/semantic-kernel/frameworks/agent/agent-orchestration/) — the documentation labels orchestration features experimental.
 - [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2026-07-28)
 
-The scan also mentions MCP in the handwritten notes, without enough context to identify a specific implementation or demo.

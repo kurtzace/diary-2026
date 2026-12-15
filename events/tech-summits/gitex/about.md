@@ -330,5 +330,15 @@ msg91 was offering 600 usd of LLM credits for 1 day!
 
 ---
 
-Shoutout to @Manoj Ramchandari https://www.linkedin.com/in/manojramchandani-juniper/ who met me at NetApp stall and Siddhant Singhvi
- who accompanied me on both the days https://www.linkedin.com/in/sidsinghvi/ 
+Shoutout to @Manoj Ramchandari https://www.linkedin.com/in/manojramchandani-juniper/ who met me at NetApp stall and Siddhant Singhvi who accompanied me on both the days https://www.linkedin.com/in/sidsinghvi/ 
+
+
+
+ -----
+
+
+
+
+At GITEX GLOBAL 2026 in Expo City Dubai, 8–11 December, I saw how AI is moving from demos into everyday work: robots inspecting difficult sites, edge cameras spotting safety issues, local GPU capacity, and tools for documents, customer service, and security. My notes also cover the trade-offs: cost, data control, and human oversight. Read the recap: https://github.com/kurtzace/diary-2026/tree/main/events/tech-summits/gitex 
+
+Shoutout to Manoj Ramchandari https://www.linkedin.com/in/manojramchandani-juniper/ who met me at NetApp stall and Siddhant Singhvi who accompanied me on both the days https://www.linkedin.com/in/sidsinghvi/ 

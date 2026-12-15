@@ -80,3 +80,11 @@ https://techcommunity.microsoft.com/blog/windowsosplatform/openhcl-the-new-open-
  ----
 
  One network participant asked me to research into Conway law, unsloth, OMLX
+
+
+ ----
+
+
+ LinkedIn copy 
+
+Attended The Zero-Trust Enclave in Bengaluru Saturday, Dec 5, speakers explored practical ways to protect workloads: check cluster machines before unlocking encrypted disks; analyze bank data inside a protected environment; give container secrets only to verified workloads; and add a protected layer between a VM and its host. Try this: encrypt storage, limit access, inventory secrets, and test key rotation. Recap: https://github.com/kurtzace/diary-2026/tree/main/events/tech-summits/readhat-Zero-Trust-Enclave
