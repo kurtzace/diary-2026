@@ -123,6 +123,28 @@ Cross-Cutting Dimensions
 • DORA Metrics: Tracks delivery performance using deployment frequency (DF), lead time for changes (LTFC), change failure rate (CFR), and mean time to restore (MTTR).
 • AI-Enabled DevOps: Highlights faster feedback loops, lower cognitive load via summarization, earlier defect detection, improved incident correlation, higher automation coverage, and better developer experience when paired with strong platform engineering.
 
+This page from Open Source For You (September 2026, p. 60) breaks down open-source DevOps tools, cloud-native platforms, governance practices, and the impact of AI on DevOps workflows.
+
+Key Sections Covered
+
+• Deploy, Release & Operate
+	• Deployment & Packaging: Uses tools like Argo CD / Flux (GitOps continuous delivery), Argo Rollouts (progressive delivery like canary and blue-green), and Helm (Kubernetes package management).
+	• Observability: Relies on OpenTelemetry (OTel) for standardized telemetry, Prometheus / Grafana for metrics and dashboards, Loki / Tempo / Jaeger / Alertmanager for logs, tracing, and alerts, and Vector for high-performance log/metrics collection.
+• CI Automation & Cloud-Native Platform
+	• CI/CD: Covers Jenkins, Tekton, and GitLab CI/CD for automated builds, testing, container creation, and security checks.
+	• Image Builds & Orchestration: Highlights Buildpacks and Kaniko for rootless/daemonless OCI container builds, alongside Kubernetes and Podman for container runtime and orchestration.
+• Cross-Cutting Dimensions
+	• Policy & Governance: Mentions OPA (Open Policy Agent) and Kyverno for enforcing Kubernetes guardrails and policies.
+	• FinOps & Metrics: Includes Kubecost and CloudZero for cloud cost/resource visibility, plus DORA metrics (Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Mean Time to Restore) to track DevOps performance.
+• AI-Enabled DevOps
+	• Lists benefits such as faster feedback loops, reduced cognitive load, earlier defect detection, better incident correlation, higher automation coverage, and improved developer experience when paired with strong platform workflows.
+How would you like to dive deeper into this page?
+• Summarize a specific section (like observability, CI/CD, or DORA metrics)
+• Explain any unfamiliar tool in plain terms
+• Compare specific tools mentioned here for a project
+
+
+
 
 ## backstage
 Backstage is an open-source framework for building internal developer portals. Originally created at Spotify and now a Cloud Native Computing Foundation (CNCF) incubation project, it centralizes services, tooling, and documentation in one place. [1] (https://backstage.io/), [2] (https://github.com/backstage/backstage)
