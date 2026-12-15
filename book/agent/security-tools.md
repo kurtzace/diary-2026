@@ -182,3 +182,23 @@ In a secure agentic framework, it serves three major purposes:
 • Dos and Don'ts:
 	• Do: Implement short-lived API keys for AI agents, enforce DID authentication, and maintain human-in-the-loop oversight for high-value transactions.
 	• Don't: Use static API keys, hard-code secrets, or allow unmonitored autonomous execution without verifiable audit logs
+
+
+----
+
+open source magazine September 2026
+
+
+1. Data Handling & Privacy
+
+• Redact Sensitive Data Early: Prompts and responses often contain a company's most sensitive data, which gets dumped into plaintext trace storage by default. Use a tool like Presidio at the collector stage to redact sensitive information before storage.
+• Set Retention Policies: Configure strict retention limits on your observability store so sensitive trace data isn't kept indefinitely.
+• Separate Privacy from Security: Keep security traces separate from regular observability data—this isn't just good engineering, it's often a legal requirement (e.g., under privacy laws like the EU AI Act).
+
+2. Model & Supply Chain Security
+
+• Pin by Digest: Treat models like third-party dependencies you didn't write. Always pin models using a cryptographic digest rather than a mutable floating tag.
+• Verify & Scan Artifacts: Generate a Software Bill of Materials (SBOM) with Syft, scan for vulnerabilities using Trivy or Grype, and sign artifacts with Cosign.
+• Enforce Admission Control: Use admission control policies in your cluster to verify that every deployed artifact is properly signed before it runs.
+• Avoid Unsafe Serialization Formats: Use Safetensors instead of pickle files, because deserializing pickle files can execute arbitrary malicious code.
+• Mirror Model Weights Internally: Mirror model weights into your own private registry rather than relying on external services staying online or public repositories remaining unchanged.
