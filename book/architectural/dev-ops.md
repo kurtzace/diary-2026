@@ -126,3 +126,42 @@ Cross-Cutting Dimensions
 
 # TODO
 https://subscription.packtpub.com/book/cloud-and-networking/9781804611395/ Kubernetes
+This page from Open Source For You (September 2026, p. 60) breaks down open-source DevOps tools, cloud-native platforms, governance practices, and the impact of AI on DevOps workflows.
+
+Key Sections Covered
+
+• Deploy, Release & Operate
+	• Deployment & Packaging: Uses tools like Argo CD / Flux (GitOps continuous delivery), Argo Rollouts (progressive delivery like canary and blue-green), and Helm (Kubernetes package management).
+	• Observability: Relies on OpenTelemetry (OTel) for standardized telemetry, Prometheus / Grafana for metrics and dashboards, Loki / Tempo / Jaeger / Alertmanager for logs, tracing, and alerts, and Vector for high-performance log/metrics collection.
+• CI Automation & Cloud-Native Platform
+	• CI/CD: Covers Jenkins, Tekton, and GitLab CI/CD for automated builds, testing, container creation, and security checks.
+	• Image Builds & Orchestration: Highlights Buildpacks and Kaniko for rootless/daemonless OCI container builds, alongside Kubernetes and Podman for container runtime and orchestration.
+• Cross-Cutting Dimensions
+	• Policy & Governance: Mentions OPA (Open Policy Agent) and Kyverno for enforcing Kubernetes guardrails and policies.
+	• FinOps & Metrics: Includes Kubecost and CloudZero for cloud cost/resource visibility, plus DORA metrics (Deployment Frequency, Lead Time for Changes, Change Failure Rate, and Mean Time to Restore) to track DevOps performance.
+• AI-Enabled DevOps
+	• Lists benefits such as faster feedback loops, reduced cognitive load, earlier defect detection, better incident correlation, higher automation coverage, and improved developer experience when paired with strong platform workflows.
+How would you like to dive deeper into this page?
+• Summarize a specific section (like observability, CI/CD, or DORA metrics)
+• Explain any unfamiliar tool in plain terms
+• Compare specific tools mentioned here for a project
+
+
+
+
+## backstage
+Backstage is an open-source framework for building internal developer portals. Originally created at Spotify and now a Cloud Native Computing Foundation (CNCF) incubation project, it centralizes services, tooling, and documentation in one place. [1] (https://backstage.io/), [2] (https://github.com/backstage/backstage)
+
+Core Features
+
+• Software Catalog: Tracks services, libraries, APIs, data pipelines, websites, and ownership in a central hub.
+• Software Templates: Spins up new projects and repositories using standardized templates and automated workflows.
+• TechDocs: Hosts technical documentation written in Markdown right alongside your code ("docs like code").
+• Plugins & Search: Extends functionality with open-source or custom plugins (such as Kubernetes, CI/CD, and cost insights) and unified search. [1] (https://backstage.io/demos/), [2] (https://github.com/backstage/backstage), [3] (https://backstage.io/)
+
+Key Trade-Offs
+
+• Best for: Mid-to-large engineering teams dealing with tool sprawl, service discovery, and onboarding overhead. [1] (https://stackoverflow.blog/2022/12/21/i-spent-two-years-trying-to-do-what-backstage-does-for-free/), [2] (https://medium.com/@pramida.tumma/understanding-backstage-the-internal-developer-portal-framework-for-improved-developer-experience-328bd9a85764), [3] (https://kodekloud.com/blog/backstage-the-open-source-developer-portal-transforming-how-engineering-teams-ship-software/)
+• Watch-outs: It acts as a portal and control layer rather than a full deployment engine on its own, and self-hosting requires ongoing TypeScript/Node.js maintenance. [1] (https://platformengineering.org/tools/backstage-io-spotify), [2] (https://medium.com/@pramida.tumma/understanding-backstage-the-internal-developer-portal-framework-for-improved-developer-experience-328bd9a85764)
+You can explore the official Backstage Software Catalog and Developer Platform or browse the source code and setup guides on GitHub - backstage/backstage. [1] (https://backstage.io/), [2] (https://github.com/backstage/backstage)
+Are you looking into Backstage for evaluating/adopting it at work, setting up and configuring a local instance, or exploring specific plugins? Let me know so I can tailor the next steps.
