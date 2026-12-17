@@ -122,3 +122,7 @@ Cross-Cutting Dimensions
 • Kubecost & CloudZero: FinOps tools providing real-time cost visibility and resource allocation insights.
 • DORA Metrics: Tracks delivery performance using deployment frequency (DF), lead time for changes (LTFC), change failure rate (CFR), and mean time to restore (MTTR).
 • AI-Enabled DevOps: Highlights faster feedback loops, lower cognitive load via summarization, earlier defect detection, improved incident correlation, higher automation coverage, and better developer experience when paired with strong platform engineering.
+
+
+# TODO
+https://subscription.packtpub.com/book/cloud-and-networking/9781804611395/ Kubernetes

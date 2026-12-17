@@ -741,3 +741,12 @@ dfir (forensis)
 pen test
 
 GRC (gover risk policy) analys
+
+
+
+## TODO
+AI red teaming, continuous Automated Red Teaming (CART), Breach and Attack Simulation (BAS), Automated Security Validation (ASV), penetration testing platforms, adversary emulation frameworks, and attack surface management
+
+ OAuth 2.0, OIDC, and SAML 
+
+ RBAC/ABAC

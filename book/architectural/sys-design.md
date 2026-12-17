@@ -154,3 +154,182 @@ Topics Covered on the Page
 Oracle Identity llm models 
 
 <img src="https://i.ibb.co/ksSWKTMq/17934400783038187155056103168026.jpg" alt="17934400783038187155056103168026" border="0">
+
+
+-----
+
+# TODO
+Safran IT standards?
+
+
+# Spring microservices in action
+https://github.com/carnellj
+![alt text](image-1.png)
+
+token schema
+![alt text](image-2.png)
+
+
+Log correlation, log aggregation, microservice tracing . Spring Cloud Sleuth adds corr/trace id. Papertail is a cloud-based logging platform used to aggregate logs in real time from different microservices into one queryable Db. 
+
+
+Phoenix servers are designed to be stateless and immutable, making them ideal for microservices architecture. They support various features such as transports, RPC, schema registry, circuit breakers, sagas, and outbox patterns, providing a robust foundation for building microservices applications. Because the actual servers are constantly being torn down as part of the continous integration process, new servers are being started and torn down. This greatly decreases the change of configuration drift between environments.
+
+
+
+![alt text](image-3.png)
+
+## dos / donts
+It’s better to start broad with your microservice and refactor to smaller services
+
+## Microservice patterns
+
+| Category | Pattern | Example technology shown |
+| --- | --- | --- |
+| Development | Core microservice patterns | Spring Boot |
+| Development | Configuration management | Spring Cloud Config |
+| Development | Asynchronous messaging | Spring Cloud Stream |
+| Routing | Service discovery | Spring Cloud / Netflix Eurek/ Consul |
+| Routing | Service routing | Spring Cloud / Netflix Zuul |
+| Client resiliency | Client-side load balancing | Spring Cloud / Netflix Ribbon |
+| Client resiliency | Circuit breaker | Spring Cloud / Netflix Hystrix |
+| Client resiliency | Fallback | Spring Cloud / Netflix Hystrix |
+| Client resiliency | Bulkhead | Spring Cloud / Netflix Hystrix |
+| Build and deployment | Continuous integration | Travis CI |
+| Build and deployment | Infrastructure as code | Docker |
+| Build and deployment | Immutable servers | Docker |
+| Build and deployment | Phoenix servers | Travis CI / Docker |
+
+These patterns address different parts of a microservice system: building services, finding and routing to them, containing failures, and delivering repeatable deployments.
+
+Zuul is a servicegateway that proxies service requests and makes sure that all calls to your microservices go through a single “front door” before the targeted service is invoked. 
+
+
+### Hystrerix
+
+```
+
+@SpringBootApplication
+@EnableCircuitBreaker
+@EnableEurekaClient
+...
+
+@Service
+public class DataService {
+ @HystrixCommand(fallbackMethod = "getFallbackData", threadPoolKey = "helloThreadPool")
+    public String fetchExternalData(String id) {  return restTemplate.getForObject("http://unreliable-service/api/data/" + id, String.class);  }
+```
+
+## Bean
+1 Annotating a Java class with a @Component, @Service or @Repository annotation tag
+2 Annotating a class with a @Configuration tag and then defining a constructor
+method for each Spring Bean you want to build with a @Bean tag.
+
+
+## rest
+```
+@RestController
+@RequestMapping(value="/v1/organizations/{organizationId}/licenses")
+
+class 
+
+@RequestMapping(value="/{licenseId}",method = RequestMethod.GET)
+public License getLicenses(
+@PathVariable("organizationId") String organizationId,
+@PathVariable("licenseId") String licenseId)...
+```
+
+
+## Heroku’s TwelveFactor Application manifesto (https://12factor.net/)
+
+The Twelve-Factor App principles describe practices for building and operating portable, scalable services. Each factor has a short summary followed by its practical meaning:
+
+1. **Codebase — Version code and provisioning.** Keep application code and server provisioning information in version control. Give each independently deployed microservice its own repository.
+2. **Dependencies — Declare and pin every library.** Declare dependencies in the build system and pin versions so builds use known library versions consistently.
+3. **Config — Keep deploy config out of code.** Keep environment-specific settings separate from source code, commonly in environment variables or a configuration service. Do not commit secrets or deployment config with application code.
+4. **Backing services — Treat services as attached resources.** Access databases, message brokers, and other network services through configuration so one instance can be replaced by another without changing application code.
+5. **Build, release, run — Separate build from runtime.** Build an immutable artifact, combine it with configuration to create a release, then run that release. Make code changes through a new build and deployment, never by editing a running release.
+6. **Processes — Keep service processes stateless.** Store durable data in backing services, not in process memory or local files that disappear when an instance is replaced.
+7. **Port binding — Serve directly on an exposed port.** Package the runtime with the service and let it bind to a port itself, without requiring a separate application server to host it.
+8. **Concurrency — Scale out with more processes.** Scale by running more service instances or processes. Threads can still help within an instance, but should not be the only way to increase capacity.
+9. **Disposability — Start fast and stop gracefully.** Make processes quick to start and able to shut down cleanly when stopped, so instances can be replaced or scaled on demand.
+10. **Dev/prod parity — Keep environments closely aligned.** Reduce differences in infrastructure, dependencies, and deployment practices between development, testing, and production. Promote changes frequently after testing.
+11. **Logs — Emit events to a central collector.** Write logs as an event stream, typically to standard output. Let the runtime or platform route and aggregate them; the service should not manage log storage itself.
+12. **Admin processes — Script repeatable admin tasks.** Keep migrations and maintenance tasks in version control as repeatable scripts, and run the same script code across environments.
+
+## config
+Spring Cloud Config is a powerful tool for managing configuration
+
+`@EnableConfigServer`
+
+spring.cloud.config.server.git.uri=https://github.com/your-repo/config-repo
+
+spring.cloud.config.server.git.clone-on-start=true
+
+
+## disco
+| Etcd | - raft
+
+or
+
+<artifactId>spring-boot-starter-actuator</artifactId>
+
+
+Consul (swim protocol)
+`<artifactId>spring-cloud-starter-consul-discovery</artifactId>`
+
+
+`@EnableDiscoveryClient`
+
+```
+cloud:
+  consul:
+	host: localhost
+	port: 8500
+	discovery:
+	instance-id: ${spring.application.name}:${random.value}
+	health-check-path: /actuator/health
+	health-check-interval: 10s
+
+discoveryClient.getInstances("myApp")
+.stream()
+.findFirst()
+.map(ServiceInstance::getUri)
+.orElseThrow();
+```
+
+
+
+or
+
+Eureka
+
+`@EnableEurekaServer`
+
+```
+eureka:
+client:
+registerWithEureka: false
+fetchRegistry: false
+
+
+@Autowired
+@Lazy
+private EurekaClient eurekaClient;
+
+@Value("${spring.application.name}")
+private String appName;
+
+
+---
+
+
+eureka:
+client:
+serviceUrl:
+defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
+
+@FeignClient("spring-cloud-eureka-client")
+
+@EnableFeignClients
+```
