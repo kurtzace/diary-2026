@@ -435,6 +435,210 @@ cache for 1 hr mostly - most providers
 
 cheaper model
 
+
+## LANGFUSE
+
+### Cohen's kappa for agent evaluations
+
+Accuracy can be misleading when one decision is much more common than another. For example, if 14 of 25 claims are approvals, an agent that approves every claim is 56% accurate despite never identifying a rejection. Cohen's kappa adjusts observed agreement between the agent and human handlers for the agreement expected by chance, based on each one's decision distribution:
+
+```python
+from sklearn.metrics import cohen_kappa_score
+
+kappa = cohen_kappa_score(results["handler"], results["agent"])
+```
+
+A kappa of 1 means perfect agreement; 0 means agreement is no better than chance. Include kappa alongside accuracy and a confusion matrix when evaluating agent decisions, especially with imbalanced outcomes.
+
+### Langfuse datasets and experiments
+https://github.com/ed-donner/undercover/blob/main/labs/week2day1.ipynb
+Store evaluation examples as a named Langfuse dataset so agent versions can be run against the same cases. Each item should have a stable ID (for example, the claim ID), the input, the expected output such as the handler's decision, and optional metadata such as difficulty or a small-run flag. Recreating an item with the same ID updates it in place.
+
+```python
+DATASET = "harder-claims"
+langfuse.create_dataset(
+    name=DATASET,
+    description="Harder claims with the handlers' decisions",
+)
+
+for claim in claims:
+    label = labels[claim["claim_id"]]
+    langfuse.create_dataset_item(
+        dataset_name=DATASET,
+        id=claim["claim_id"],
+        input=claim,
+        expected_output={"decision": label["decision"]},
+        metadata={"tiny": label["tiny"]},
+    )
+```
+
+Run the agent over the dataset as a Langfuse experiment and attach scores and traces to the run. Langfuse retains each run, allowing side-by-side comparison of scores and traces across agent or prompt versions.
+
+#### Run a baseline experiment
+
+Define a task that runs the baseline agent for one dataset item, then pass that task and the dataset items to `langfuse.run_experiment`. Per-item evaluators score each claim; run-level evaluators can calculate aggregate metrics such as accuracy or kappa. Repeat the experiment when measuring run-to-run variability, and keep concurrency low when model limits or ordering matter.
+
+```python
+def baseline_task(*, item, **kwargs):
+    return decide(baseline_agent, item.input)
+
+baseline = langfuse.run_experiment(
+    name="Baseline",
+    description="The agent works out each payout itself",
+    data=items,
+    task=baseline_task,
+    evaluators=[score_claim],
+    run_evaluators=[score_run],
+    max_concurrency=1,
+)
+print(baseline.format())
+```
+
+`run_experiment` records the item results, scores, and traces in Langfuse. Use the formatted summary and aggregate evaluator outputs to compare this baseline with later agent or prompt versions.
+
+#### Agent task, evaluators, and run metrics
+
+The task function calls the agent with a prompt for one claim. Passing `langfuse_handler` through the callback config records the model calls as traces. The agent result is paired with the recorded claim decision, payout, and rationale; model-call costs are summed from AI message token usage and included in the output. A fallback answer keeps the task output structured if no recorded answer exists.
+
+```python
+def decide(agent, claim):
+    """Run an agent on one claim and return its decision and model-call cost."""
+    result = agent.invoke(
+        {"messages": [{"role": "user", "content": make_user_prompt(claim)}]},
+        config={"callbacks": [langfuse_handler]},
+    )
+    answer = recorded.get(
+        claim["claim_id"],
+        {"decision": "refer", "payout": 0.0, "rationale": "Nothing recorded"},
+    )
+    cost = sum(
+        message.response_metadata["token_usage"]["cost"]
+        for message in result["messages"]
+        if message.type == "ai"
+    )
+    return {**answer, "cost": cost}
+```
+
+`score_claim` is the item evaluator: it returns a `right` score from `is_right` and a `mistake_cost` score from `mistake_cost`. The `right` check requires the decision to match and the payout to be within one dollar. `score_table` turns item results into one row per claim, placing the agent answer beside the handler's expected decision and payout, with correctness, mistake cost, model cost, and rationale.
+
+`score_run` is the run evaluator. It builds that table, computes aggregate metrics, and returns each metric as a Langfuse evaluation score:
+
+- `decision_accuracy`: share of decisions matching the handler (the confusion matrix diagonal).
+- `accuracy`: share of claims with both the right decision and payout within one dollar.
+- `precision`: among agent approvals, share that handlers also approved.
+- `recall`: among handler approvals, share the agent approved.
+- `kappa`: decision agreement adjusted for chance agreement.
+- `cost_of_mistakes`: sum of the business cost assigned to incorrect answers.
+- `straight_through`: share of claims the agent decided to approve or reject instead of referring.
+- `llm_cost`: total model-call cost for the run.
+
+These metrics expose different trade-offs: decision agreement, payout correctness, approval quality, referrals, and operational or business cost.
+
+#### Reading the confusion matrix and metrics
+
+For a binary approve/reject view, put the handler's decision on the rows and the agent's decision on the columns. The diagonal cells are correct decisions; off-diagonal cells are errors. (If the agent can also return `refer`, show it as a third predicted column or report it separately.)
+
+| Handler \ Agent | Approve | Reject |
+|---|---:|---:|
+| Approve | True positive (TP) | False negative (FN) |
+| Reject | False positive (FP) | True negative (TN) |
+
+- **Decision accuracy** = `(TP + TN) / (TP + TN + FP + FN)`: the share of decisions on the diagonal.
+- **Precision** = `TP / (TP + FP)`: of the claims the agent approved, the share handlers approved too. Low precision means too many false approvals.
+- **Recall** = `TP / (TP + FN)`: of the claims handlers approved, the share the agent caught. Low recall means too many missed approvals.
+- **Cohen's kappa** = `(observed agreement - chance agreement) / (1 - chance agreement)`. It adjusts diagonal agreement for the agreement expected from the agent's and handlers' overall decision frequencies. A value of 1 is perfect agreement; 0 is chance-level agreement; a negative value is worse than chance. This helps expose misleading accuracy when one decision dominates.
+
+For claims, a correct decision can still have the wrong payout. The `accuracy` metric in this example is stricter than decision accuracy: `is_right` requires the decision to match and the payout to be within $1 of the handler's payout. `mistake_cost` assigns a business penalty to each incorrect answer; `cost_of_mistakes` sums those penalties over the run. So the confusion matrix evaluates the decision label, while payout accuracy and mistake cost measure the financial consequence.
+
+Precision and recall need an explicit positive class; here it is `approve`. If `approve` is not the business-critical outcome, choose and document the relevant positive class before interpreting those scores.
+
+
+
+## Rag
+embedding model / encoders - text to numbers/vector
+
+There's different things like query rewriting when you use an LLM
+
+to rewrite the user's question.
+
+There's document rewriting when you break up your chunks differently,
+
+semantic chunking.
+
+There's query expansion, there's re-ranking, there's hierarchical RAG,
+
+there's graph RAG, so much.
+
+So there was a lot of frameworks and layers and abstractions
+
+and complexities that got built around RAG just to try
+
+and improve this retrieval process. but newest is agentic rag
+
+Agentic rag
+<img src="https://i.ibb.co/zHs5cM5v/image.png" alt="image" border="0">
+
+
+
+https://ai-tldr.dev/learn/rag/rag-evaluation/retrieval-precision-recall-mrr/
+
+Recall is more relevant
+
+Recall@K measures coverage: of all the relevant chunks that exist anywhere in the corpus, what fraction did the retriever find within the top K? A recall of 0.5 means the retriever missed half the relevant material.
+
+Precision@K is the fraction of the top-K retrieved chunks that are relevant. It is the simplest metric: count how many hits in your list are good, divide by K.
+
+
+### Choosing traditional RAG, agentic RAG, or fine-tuning
+
+These are three ways to give a model useful business knowledge or behavior:
+
+| Approach | How it works | Strengths | Trade-offs |
+|---|---|---|---|
+| Traditional RAG | Retrieve context once using the user query, then generate an answer. | Simple, fast, inexpensive, and straightforward to evaluate. | A single search can miss the needed context. |
+| Agentic RAG | Let the agent decide when and how to search, potentially querying multiple sources or refining searches. | More flexible retrieval and better coverage for complex questions. | More model/tool calls can increase latency and cost; evaluate the added complexity. |
+| Fine-tuning | Train a model on examples to teach a skill, response pattern, or task behavior. | Can make a learned behavior faster and cheaper at inference. | Training is costly and slow, requires suitable examples, and may need refreshing as behavior or data changes. |
+
+Use traditional RAG when one search over current source material is sufficient. Consider agentic RAG when questions need iterative search, multiple sources, or query refinement. Consider fine-tuning for stable behaviors that examples can teach; it does not replace retrieval when answers depend on changing facts or source citations. Compare approaches with representative evals for answer quality, retrieval quality, latency, and cost.
+
+### Post-inference review loop
+
+After inference and evaluation, use the observed failures and successes to revisit the project context: `AGENTS.md` (or `agent.md`), specifications, and plans. Check whether the agent followed the intended constraints, whether retrieval exposed the right evidence, and whether the requirements or plan omitted a needed decision. Update these artifacts when the evidence shows they are incomplete or ambiguous, then rerun the relevant evals. Keep the loop grounded in traceable examples so a prompt or plan change does not merely fit one anecdotal output.
+
+
+
+
+
+### Mean Reciprocal Rank (MRR)
+
+MRR evaluates how high the first relevant chunk appears in the retriever's ranked results. For one query, find the rank of its first relevant result and take the reciprocal: rank 1 scores `1`, rank 2 scores `1/2`, rank 3 scores `1/3`; if there is no relevant result in the top K, the score is `0`. Average those reciprocal ranks across the evaluation queries:
+
+`MRR@K = (1 / number of queries) * sum(1 / rank of first relevant result)`
+
+For example, if the first relevant chunks for three queries appear at ranks 1, 3, and 2, then `MRR@K = (1 + 1/3 + 1/2) / 3 ≈ 0.61`. A higher score means the retriever tends to surface a useful chunk earlier, where it is more likely to help the generator. MRR ignores later relevant chunks after the first hit, so pair it with recall@K when finding all relevant evidence matters; use nDCG when relevance has graded levels. See the linked guide for worked examples and comparisons.
+
+## MCP
+Tools, rsc, prompts
+
+open std
+
+Host: claude code, langchain apps, chatgpt
+
+MCP Client(s) parts of the host which spawns MCP server (stdio) (may made remote API calls), or remote MCP server (streamable http). or MCP Server (SSE). Natural lang desc of tools. 
+
+
+Markletplace: glama.ai
+
+Eg: qdrant vector database mcp
+
+## Memory
+Short term mem
+
+long term mem 
+
+AWS bedrock agentcore (semantic mem/pref/summary/episodic)
+
+
 # Spec driven BMAD book By : Marlon Vidal Ferreira
 v6
 https://subscription.packtpub.com/book/web-development/9781808086076/
@@ -597,4 +801,10 @@ take a local model and connect it to the product, the pilot we did yesterday?
 another: is to use Runpod to rent a GPU, vLLM running on that Runpod rented GPU,
 
 and then attach your product to that.
+```
+
+
+also langfuse exp
+```
+https://github.com/ed-donner/undercover/blob/main/labs/week2day1.ipynb
 ```

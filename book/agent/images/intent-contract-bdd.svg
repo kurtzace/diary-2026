@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">Executable intent in Gherkin</title>
+  <desc id="description">A readable Gherkin acceptance scenario for prorated billing when an active subscriber upgrades a plan.</desc>
+  <rect width="1200" height="675" fill="#0b1220"/>
+  <rect x="70" y="58" width="1060" height="559" rx="22" fill="#121d31" stroke="#30435f" stroke-width="2"/>
+  <rect x="70" y="58" width="1060" height="66" rx="22" fill="#192740"/>
+  <path d="M70 102h1060v22H70z" fill="#192740"/>
+  <circle cx="108" cy="91" r="9" fill="#ff6b6b"/>
+  <circle cx="139" cy="91" r="9" fill="#ffd166"/>
+  <circle cx="170" cy="91" r="9" fill="#06d6a0"/>
+  <text x="218" y="99" fill="#c6d3e6" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600">billing-upgrade.feature</text>
+  <text x="110" y="181" fill="#8fb5ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="27" font-weight="700">Feature:</text>
+  <text x="246" y="181" fill="#f3f6fb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="27">Subscription upgrades</text>
+  <text x="110" y="242" fill="#8fb5ff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25" font-weight="700">Scenario:</text>
+  <text x="280" y="242" fill="#f3f6fb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25">Prorate an active subscriber's plan change</text>
+  <text x="146" y="328" fill="#55d6be" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25" font-weight="700">Given</text>
+  <text x="224" y="328" fill="#e1e9f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25">a user has an active "Starter" subscription</text>
+  <text x="146" y="387" fill="#55d6be" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25" font-weight="700">When</text>
+  <text x="224" y="387" fill="#e1e9f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25">they upgrade to "Pro"</text>
+  <text x="146" y="446" fill="#55d6be" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25" font-weight="700">Then</text>
+  <text x="224" y="446" fill="#e1e9f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25">the billing schedule includes the prorated charge</text>
+  <line x1="110" y1="500" x2="1090" y2="500" stroke="#30435f" stroke-width="2"/>
+  <text x="110" y="548" fill="#a9bad1" font-family="Inter, Arial, sans-serif" font-size="20">Intent becomes a contract when the expected behavior can be checked.</text>
+</svg>
