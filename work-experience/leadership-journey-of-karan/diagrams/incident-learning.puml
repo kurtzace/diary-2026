@@ -1,0 +1,25 @@
+@startuml
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontColor #183C31
+skinparam titleFontColor #183C31
+skinparam titleBackgroundColor #E7F4EB
+skinparam titleBorderColor #A3C9B5
+skinparam arrowColor #397C61
+skinparam rectangleBackgroundColor #E7F4EB
+skinparam rectangleBorderColor #397C61
+skinparam rectangleFontColor #183C31
+skinparam activityBackgroundColor #E7F4EB
+skinparam activityBorderColor #397C61
+skinparam activityFontColor #183C31
+title From incident response to lasting learning
+start
+:Detect and assess impact;
+:Contain and restore service;
+:Reconstruct the timeline;
+:Explore contributing causes together;
+:Agree actions and owners;
+:Implement and verify improvements;
+:Share learning with the team;
+stop
+@enduml

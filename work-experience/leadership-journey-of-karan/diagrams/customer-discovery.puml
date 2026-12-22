@@ -1,0 +1,25 @@
+@startuml
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontColor #183C31
+skinparam titleFontColor #183C31
+skinparam titleBackgroundColor #E7F4EB
+skinparam titleBorderColor #A3C9B5
+skinparam arrowColor #397C61
+skinparam rectangleBackgroundColor #E7F4EB
+skinparam rectangleBorderColor #397C61
+skinparam rectangleFontColor #183C31
+skinparam activityBackgroundColor #E7F4EB
+skinparam activityBorderColor #397C61
+skinparam activityFontColor #183C31
+title From observed friction to a useful product
+start
+:Observe the real workflow;
+:Describe the user problem;
+:Talk to users and specialists;
+:Choose a small first release;
+:Build and validate the journey;
+:Learn from real use;
+:Refine the product and the plan;
+stop
+@enduml

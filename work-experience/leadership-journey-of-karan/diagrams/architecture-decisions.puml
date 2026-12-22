@@ -1,0 +1,26 @@
+@startuml
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontColor #183C31
+skinparam titleFontColor #183C31
+skinparam titleBackgroundColor #E7F4EB
+skinparam titleBorderColor #A3C9B5
+skinparam arrowColor #397C61
+skinparam rectangleBackgroundColor #E7F4EB
+skinparam rectangleBorderColor #397C61
+skinparam rectangleFontColor #183C31
+skinparam activityBackgroundColor #E7F4EB
+skinparam activityBorderColor #397C61
+skinparam activityFontColor #183C31
+title Architecture is a decision across competing needs
+left to right direction
+rectangle "Customer value\nand delivery speed" as customer
+rectangle "Security and\nresilience" as security
+rectangle "Team capacity and\noperational ownership" as team
+rectangle "Evidence: tests,\nfeedback, and cost" as evidence
+rectangle "A decision we can\nexplain and revisit" as decision
+customer --> decision
+security --> decision
+team --> decision
+evidence --> decision
+@enduml

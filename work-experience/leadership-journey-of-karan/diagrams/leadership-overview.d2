@@ -1,0 +1,28 @@
+# Leadership: people, discovery, engineering, operations, and outcomes
+# Read from top to bottom; outcomes feed learning back to people.
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 104
+  }
+}
+direction: down
+people: People {shape: person}
+product: Product {
+  label: "Product discovery\nand priorities"
+}
+engineering: Engineering {
+  label: "Architecture\nand delivery"
+}
+operations: Operations {
+  label: "Reliability\nand learning"
+}
+outcomes: Outcomes {
+  label: "Useful outcomes\nfor people"
+}
+people -> product: listen
+people -> engineering: enable
+product -> operations: focus
+engineering -> operations: release
+operations -> outcomes: improve
+outcomes -> people: feedback
