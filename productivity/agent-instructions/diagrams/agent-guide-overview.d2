@@ -1,0 +1,46 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 104
+    title: "Project-aware agent workflow"
+    description: "A reusable workflow connects project discovery, architecture, implementation, and validation with language guides and skills."
+  }
+}
+
+direction: right
+
+discover: "1 · DISCOVER\nRead AGENTS.md, build files, and nearby code\nFind real entry points and runtime stack" {
+  shape: rectangle
+  style.border-radius: 18
+}
+
+architect: "2 · ARCHITECT\nMap route or request flow and boundaries\nSeparate URL, server, shared, and local state\nLocate controlled mocks" {
+  shape: rectangle
+  style.border-radius: 18
+}
+
+implement: "3 · IMPLEMENT\nPreserve public and data contracts\nChange the smallest responsible boundary\nCover behavior and failure paths" {
+  shape: rectangle
+  style.border-radius: 18
+}
+
+validate: "4 · VALIDATE\nRun repository tests, types, lint, and build\nInvestigate failures instead of hiding them\nReport exact commands and outcomes" {
+  shape: rectangle
+  style.border-radius: 18
+}
+
+discover -> architect -> implement -> validate
+
+guides: "LANGUAGE + ARCHITECTURE GUIDES\nJava · Python · JavaScript · TypeScript · React\nClojure · Groovy · Shell · Terraform · SQL · AWS\nPortable practices adapted to each repository" {
+  shape: rectangle
+  style.border-radius: 16
+}
+
+skills: "REACT + JAVA + AWS SKILLS\nReact / Java: Architect · Implement · Validate\nAWS: Architect · Reusable workflows and trade-offs" {
+  shape: rectangle
+  style.border-radius: 16
+}
+
+guides -> implement: "language practices"
+skills -> architect: "workflow guidance"
+skills -> validate: "repeatable checks"

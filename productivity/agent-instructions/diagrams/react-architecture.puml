@@ -1,0 +1,37 @@
+@startuml
+title React application structure and state ownership
+left to right direction
+skinparam componentStyle rectangle
+
+artifact "public/index.html" as Html
+component "src/index.js\nor src/index.tsx" as Entry
+component "src/App.js\nor src/App.tsx" as App
+component "Providers\n(theme, query client)" as Providers
+component "Router + shared layout" as Router
+component "Feature page" as Feature
+component "Hook / API client" as Api
+cloud "Remote API" as Remote
+database "Query cache\nserver state" as QueryCache
+database "Client store\nshared UI state" as UiStore
+component "MSW / test mock" as Mock
+
+Html --> Entry : mounts root element
+Entry --> App : renders
+App --> Providers
+Providers --> Router
+Router --> Feature : route
+Feature --> Api : request
+Api --> Remote : production
+Api --> Mock : tests / local mock
+Api --> QueryCache : cached response state
+QueryCache --> Feature : data + status
+UiStore --> Feature : shared UI state
+
+note bottom of QueryCache
+  Keep API-owned state in the query cache.
+end note
+note bottom of UiStore
+  Keep transient state local; use a store only
+  for shared client-side UI state.
+end note
+@enduml
