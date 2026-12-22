@@ -199,6 +199,16 @@ Pragmatic Plumbware, a separate project focused on water management, won a Busin
 
 I have attended more than 20 conferences and made a habit of spending at least two hours a week learning through courses, alongside hackathons, podcasts, and conversations with practitioners. I try to make that learning useful to others through brown bags, documentation, reusable prompts, and shared ideas. My [project portfolio](https://www.behance.net/karanbhandari) includes work beyond my day job; my Technology Icing podcast is another way I explore and share ideas.
 
+### Personal projects: exploring beyond my day job
+
+Personal projects have given me room to follow a question from an idea to a working experiment, often in a technology I was learning for the first time. Alongside Kurtzacebay, Pragmatic Plumbware, TextToVoice, and Wishcraft, my portfolio includes:
+
+- **Languages and compilers:** [SIL — Simple Interpreted Language](https://www.behance.net/gallery/4389483/SIL-Simple-Interpreted-Language) and contributions to [LALP, a language for aggressive loop pipelining](https://www.behance.net/gallery/4248903/Extending-LALP%28Language-for-Aggressive-Loop-Pipelining%29).
+- **Music discovery:** [Song Unearth for the web](https://www.behance.net/gallery/4734085/Song-Unearth-Web-App-%28Based-on-EchoNest7Digital-API%29) and a [Windows 8 application](https://www.behance.net/gallery/5658007/Native-windows-8-modernmetro-UI-Song-Unearth).
+- **Mobile utilities:** an [iPhone grammar and plagiarism evaluator](https://www.behance.net/gallery/5717633/Native-iphone-application-Grammar-Plagiarism-Evaluator) and an [Android application for extracting images from web pages](https://www.behance.net/gallery/4765839/Extract-Image-From-Web-Page-Android-Application).
+
+These projects range from product ideas to language and platform experiments. They reflect the curiosity and willingness to learn that I also bring to teams and customer problems.
+
 ## Work across borders with curiosity
 
 Working across countries has taught me to ask questions before assuming that everyone has the same context. Teams can differ in how directly they give feedback, how they reach decisions, and how they protect personal time. The useful response is curiosity and clarity, not a rule about every person in a country.
