@@ -10,6 +10,7 @@
 - [Limited Laptop?](#limited-laptop)
 - [Auto PR Reviews](#auto-pr-reviews)
 - [Tools](#tools)
+  - [Common MCPs](#common-mcps)
   - [MCP integrations](#mcp-integrations)
   - [Multi-agent orchestration](#multi-agent-orchestration)
   - [AWS AI/ML services](#aws-aiml-services)
@@ -179,9 +180,7 @@ The shared MCP configuration in [`productivity/my-mcps.json`](../my-mcps.json) i
 
 ## Visualization and data tools
 
-<img src="img/Harness%20Engineering%20ADLC9.png" alt="LinkedIn QR code" width="180">
 
-*Scan to open the associated LinkedIn profile.*
 
 - Langflow and n8n for visual workflow orchestration
 - Kubeflow, Airflow, or Apache NiFi for data preprocessing
@@ -254,7 +253,7 @@ Architecture Decision Records \(ADR\): Stored directly in the repository alongsi
 
 <img src="img/Harness%20Engineering%20ADLC17.png" alt="LinkedIn QR code" width="180">
 
-*Scan to open the LinkedIn profile.*
+*Scan to open the Codex Advanced Tricks guide on GitHub.*
 
 # Links
 
@@ -267,9 +266,9 @@ Architecture Decision Records \(ADR\): Stored directly in the repository alongsi
 
 <img src="img/Harness%20Engineering%20ADLC19.png" alt="QR code" width="180">
 
-*Scan to open the linked resource.*
+*Scan to open the Harness Engineering slides on OneDrive.*
 
-<img src="img/Harness%20Engineering%20ADLC20.png" alt="QR code" width="180">
+<img src="img/Harness%20Engineering%20ADLC9.png" alt="LinkedIn QR code" width="180">
 
-*Scan to open the linked resource.*
+*Scan to open Karan Bhandari’s LinkedIn profile.*
 

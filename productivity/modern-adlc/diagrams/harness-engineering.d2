@@ -1,0 +1,88 @@
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme: 104
+  }
+}
+
+direction: down
+title: "Harness Engineering for the AI-Driven Development Lifecycle"
+description: "How clear intent, context, tools, controls, execution, and evidence support AI-assisted software delivery."
+
+title.style.font-size: 30
+title.style.bold: true
+
+intent: {
+  label: "1  DEFINE INTENT"
+  shape: rectangle
+  style.fill: "#DCEFF7"
+  request: "Requirements • user needs • constraints"
+  contract: "Task contract\nGoal • context • acceptance criteria"
+  examples: "BDD / Gherkin\nConcrete scenarios and expected outcomes"
+  request -> contract -> examples
+}
+
+harness: {
+  label: "2  BUILD THE HARNESS"
+  style.fill: "#E4F2E8"
+  context: "Context architecture\nAGENTS.md • repo guidance • RAG / memory"
+  reusable: "Reusable execution\nSkills • scripts • plans • prompts"
+  integrations: "Tools and MCPs\nGitHub • Jira • Confluence • Figma\nPlaywright • Storybook • Jenkins • Context7"
+  model: "Agent runtime\nCodex • Claude • Copilot • frameworks"
+  context -> reusable
+  reusable -> integrations
+  integrations -> model
+}
+
+controls: {
+  label: "3  SET BOUNDARIES"
+  style.fill: "#FBEBD9"
+  safety: "Governance and safety\nLeast privilege • sandbox • approvals"
+  policy: "Policy and privacy\nSecrets • PII • supply chain • compliance"
+  hooks: "Deterministic controls\nRules • hooks • audit trail • human review"
+  safety -> policy -> hooks
+}
+
+execution: {
+  label: "4  PLAN AND EXECUTE"
+  style.fill: "#E9E2F5"
+  solo: "Agent loop\nPlan → use tools → act"
+  parallel: "Parallel agent work\nBounded roles • ownership • handoffs"
+  orchestration: "Orchestration\nLangGraph • CrewAI • LangChain • Bedrock"
+  solo -> parallel
+  parallel -> orchestration
+}
+
+evidence: {
+  label: "5  VERIFY OUTCOMES"
+  style.fill: "#F6E2E4"
+  checks: "Verification loop\nBuild • unit • integration • E2E • UI • diff"
+  evals: "Evals and traces\nDeepEval • PlanQuality • PlanAdherence\nTaskCompletion • ToolCorrectness • GEval"
+  security: "Quality and security\nLint • static analysis • SAST • SCA • secrets"
+  outcomes: "Reviewable evidence\nScreenshots • reports • coverage • API results"
+  checks -> evals -> security -> outcomes
+}
+
+operate: {
+  label: "6  OPERATE AND LEARN"
+  style.fill: "#E8EEDF"
+  observe: "Observability\nLogs • traces • metrics • alerts"
+  deliver: "Delivery and operations\nCI/CD • deployment • rollback • runbooks"
+  learn: "Feedback into context\nIncidents • regressions • updated guidance"
+  observe -> deliver -> learn
+}
+
+principle: "HUMAN ACCOUNTABILITY  •  Clear intent  •  Least privilege  •  Evidence before completion"
+principle.style: {
+  bold: true
+  font-size: 18
+  fill: "#123B55"
+  font-color: white
+}
+
+intent -> harness
+harness -> controls
+controls -> execution
+execution -> evidence
+evidence -> operate
+operate.learn -> intent.contract: "feedback"
