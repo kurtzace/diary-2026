@@ -2,7 +2,7 @@
 
 AI coding agents work best when a repository tells them how to make a safe, reviewable change. A short `AGENTS.md` can establish that context: how to inspect a project, where conventions live, which checks matter, and what risks deserve attention.
 
-![Overview of project discovery, architecture, implementation, validation, language guides, and reusable skills](diagrams/agent-guide-overview.svg)
+![Overview of project discovery, architecture, implementation, validation, language guides, and reusable skills](diagrams/agent-guide-overview.png)
 
 ## Quick-access grid
 
@@ -80,7 +80,7 @@ The most useful agent instructions do not attempt to make an agent omniscient. T
 
 Architecture, implementation, and validation work best as a short loop. Start by learning the repository and locating the actual entry point. Make a focused change at the right boundary, then run the checks the project defines. When a check fails, investigate the failure before deciding whether it is a code issue or an unavailable prerequisite.
 
-![Agent workflow from repository discovery through validation](diagrams/agent-workflow.svg)
+![Agent workflow from repository discovery through validation](diagrams/agent-workflow.png)
 
 ## React: entry points, architecture, and state
 
@@ -88,13 +88,25 @@ In a Create React App project, the HTML shell is `public/index.html`; `src/index
 
 Keep remote data in a query cache and reserve a client store for shared UI state. Local, temporary state can stay with its component. Mock requests at the network boundary so loading, success, empty, and error states can be exercised without a live backend.
 
-![React application entry points, feature route, query cache, client store, and mocks](diagrams/react-architecture.svg)
+![React application entry points, feature route, query cache, client store, and mocks](diagrams/react-architecture.png)
 
 ## Java: follow a request across layers
 
 A common Java service flow begins at an application entry point and crosses an adapter or controller, input validation, business logic, and a repository or remote client. Mapping and error handling turn the result into the public response. This separation gives unit tests a clean seam around business behavior while persistence and HTTP integration tests can exercise isolated boundaries.
 
-![Java service request flow through validation, business logic, persistence, and response mapping](diagrams/java-service-flow.svg)
+![Java service request flow through validation, business logic, persistence, and response mapping](diagrams/java-service-flow.png)
 
 
+## About the post
 
+An agent needs more than a capable model. The AI Development Lifecycle (ADLC) also needs a harness: project instructions, architecture context, safe changes, and checks that show what works.
+
+A small part of ADLC involves curation of Agent.MDs - I have shared a few starter generic Agent.md guide for Java, React, AWS, and more. It starts with concrete questions: Where does a Java request enter? Which React file mounts the app? Does an AWS queue retry safely, and can data be restored?
+
+It is the beginning of harness engineering in practice: help agents understand a codebase, make a bounded change, and report validation evidence.
+
+Try it on your next task: name the entry point, expected behavior, and one check that would prove the change works.
+
+Of course many more aspects are involved - like BMAD framework, Cucumber based Spec validation, UTs, DeepEvals, Quints and much more - but wanted to be focused on one aspect - Agents md curation.  
+
+https://github.com/kurtzace/diary-2026/tree/main/productivity/agent-instructions
