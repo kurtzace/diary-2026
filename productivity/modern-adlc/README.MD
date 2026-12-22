@@ -198,6 +198,13 @@ DeepEval can evaluate agent trajectories and individual components:
 
 DeepEval tests can be defined as `LLMTestCase` instances, grouped in an `EvaluationDataset`, and run with `assert_test` in pytest. Hyperparameters such as model and prompt template can also be logged for tracking.
 
+## Formal verification references
+
+Test suites can pass while a design still violates an important property. Formal methods make those properties explicit and check them systematically:
+
+- [Beyond LLM-Generated Code: Hard-Rule Checking with Quint and Lean](https://dev.to/nishikantaray/beyond-llm-generated-code-hard-rule-checking-with-quint-and-lean-40hi) — using Quint and Lean to check generated code against hard rules.
+- [Green Tests, Broken Design: Formal Verification 101](https://github.com/itsnoobj/green-tests-broken-design-formal-verification-101) — an introduction to finding design flaws that ordinary passing tests can miss.
+
 ![](img/Harness%20Engineering%20ADLC10.png)
 
 *DeepEval example: define test cases and evaluate outputs with metrics.*
