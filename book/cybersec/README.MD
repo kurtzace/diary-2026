@@ -750,3 +750,13 @@ AI red teaming, continuous Automated Red Teaming (CART), Breach and Attack Simul
  OAuth 2.0, OIDC, and SAML 
 
  RBAC/ABAC
+
+  ATT&CK coverage. 
+
+  EDR  identity telemetry (AWS CloudTrail and GuardDuty, Kubernetes audit logs, identity provider logs).
+
+  ; experience with detections-as-code, SOAR
+
+  NIST SP 800-61, and the evidence expectations of SOC 2 and ISO 27001 audits.
+
+   DFIR experienc

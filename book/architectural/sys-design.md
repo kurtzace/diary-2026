@@ -260,14 +260,178 @@ The Twelve-Factor App principles describe practices for building and operating p
 ## config
 Spring Cloud Config is a powerful tool for managing configuration
 
+```
 `@EnableConfigServer`
 
 spring.cloud.config.server.git.uri=https://github.com/your-repo/config-repo
-
+searchPaths: licensingservice,organizationservice
 spring.cloud.config.server.git.clone-on-start=true
 
 
+<artifactId>spring-cloud-dependencies</artifactId>
+<version>Camden.SR5</version>
+
+
+<groupId>org.springframework.cloud</groupId>
+<artifactId>spring-cloud-starter-config</artifactId>
+
+
+<artifactId>spring-cloud-config-server</artifactId>
+
+
+appname-env.yml
+
+
+spring:
+	cloud:
+		config:
+			server:
+				native:
+					searchLocations: file:///
+```
+
+
+client
+```
+<groupId>org.springframework.cloud</groupId>
+<artifactId>spring-cloud-config-client</artifactId>
+
+spring:
+	application:
+	name: licensingservice
+
+	profiles:
+	active:
+	default
+
+	cloud:
+	config:
+	uri: http://localhost:8888
+```
+
+java -Dspring.profiles.active=dev
+
+
+ Spring Boot Actuator does offer a
+@RefreshScope annotation that will allow a development team to access a /refresh
+endpoint that will force the Spring Boot application to reread its application configuration. 
+
+
+push-based mechanism: Rabbitmq
+
+
+encrypt your sensitive properties easily. Spring Cloud Config supports using both symmetric (shared secret) and asymmetric encryption (public/private key): Oracle JCE jars . Automation : page 115
+
+
+export ENCRYPT_KEY=IMSYMMETRIC
+
+<artifactId>spring-security-rsa</artifactId>
+
+
+
+
 ## disco
+
+Highly available, P2p, load balanced, Resilient (local cache), Fault-tolerant
+
+<img src="https://i.ibb.co/6qKHCDp/image.png" alt="image" border="0">
+
+multi-casting protocol
+like the “gossip”2 or “infection-style”3 protocol to allow other nodes to “discover”
+changes in the cluster.
+
+
+altrernate Client-side(cache/load balancing ) : For the client-side load balancing you’ll use Spring
+Cloud and Netflix’s Ribbon libraries.
+
+### Eureka
+
+```
+<groupId>org.springframework.cloud</groupId>
+<artifactId>spring-cloud-starter-eureka-server</artifactId>
+
+
+eureka:
+client:
+registerWithEureka: false
+fetchRegistry: false
+server:
+waitTimeInMsWhenSyncEmpty: 5
+
+
+@SpringBootApplication
+@EnableEurekaServer
+```
+
+service/client
+```
+spring:
+application:
+name: organizationservice
+
+eureka:
+instance:
+preferIpAddress: true
+client:
+registerWithEureka: true
+fetchRegistry: true
+serviceUrl:
+defaultZone: http://localhost:8761/eureka/
+
+
+@SpringBootApplication
+@EnableDiscoveryClient
+@EnableFeignClients
+
+
+
+----
+
+@Autowired
+private DiscoveryClient discoveryClient;
+
+List<ServiceInstance> instances =discoveryClient.getInstances("organizationservice");
+
+
+
+```
+
+
+http://
+localhost:8761/eureka/apps/organizationservice
+
+
+then ribbon
+
+```
+or
+
+@LoadBalanced
+@Bean
+public RestTemplate getRestTemplate(){
+return new RestTemplate();
+}
+ResponseEntity<Organization> restExchange =
+restTemplate.exchange(
+"http://organizationservice/v1/organizations/{organizationId}",
+HttpMethod.GET,
+null, Organization.class, organizationId);
+return restExchange.getBody()
+
+
+@FeignClient("organizationservice")
+public interface OrganizationFeignClient {
+@RequestMapping(
+method= RequestMethod.GET,
+value="/v1/organizations/{organizationId}",
+consumes="application/json")
+Organization getOrganization(
+@PathVariable("organizationId") String organizationId);
+}
+```
+
+### Others
+
 | Etcd | - raft
 
 or
@@ -333,3 +497,770 @@ defaultZone: ${EUREKA_URI:http://localhost:8761/eureka}
 
 @EnableFeignClients
 ```
+
+
+## JPA
+```
+@javax.persistence.Entity
+@Table(name = "licenses")
+class
+{
+	@Id
+@Column(name = "license_id", nullable = false)
+}
+
+---
+
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+@Repository
+public interface LicenseRepository
+extends CrudRepository<License,String>
+
+
+
+---
+
+
+in @Service
+
+@Autowired
+private LicenseRepository licenseRepository;
+```
+
+
+## circuit breakers, fallbacks, and bulkheads
+
+Spring Cloud and Netflix Hystrix
+
+
+
+Resource exhaustion is when a limited resource such as a thread pool or database connection
+maxes out and the calling client must wait for that resource to become available
+
+
+timeout to keep the service call
+from hanging out forever. 
+
+
+<img src="https://i.ibb.co/3mMmgjQJ/image.png" alt="image" border="0">
+
+```
+<dependency>
+<groupId>com.netflix.hystrix</groupId>
+<artifactId>hystrix-javanica</artifactI
+<version>1.5.9</version>
+
+
+@EnableCircuitBreaker 
+
+@HystrixCommand(
+commandProperties=
+{@HystrixProperty(
+name="execution.isolation.thread.timeoutInMilliseconds",
+value="12000")})
+
+
+@HystrixCommand(fallbackMethod = "buildFallbackLicenseList")
+
+
+HystrixRuntimeException
+
+@HystrixCommand(fallbackMethod = "buildFallbackLicenseList",
+threadPoolKey = "licenseByOrgThreadPool",
+threadPoolProperties =
+{@HystrixProperty(name = "coreSize",value="30"),
+@HystrixProperty(name="maxQueueSize", value="10")}
+
+
+SynchronousQueue or LinkedBlockingQueue
+
+
+10-second window
+```
+
+Hystrix trips the circuit after at least 10 calls in its rolling window when 75% fail, then waits 7 seconds before probing the service again. The 15-second metrics window is split into five 3-second buckets. Finer windows and more buckets improve detail but increase CPU and memory use.
+
+<img src="https://i.ibb.co/7Jk7KG8Y/image.png" alt="image" border="0">
+
+Default THREAD (Separate thread from a Hystrix thread pool (with queueing/scheduling/context switching).)
+
+With SEMAPHORE-based isolation, Hystrix manages the distributed call protected
+by the @HystrixCommand annotation without starting a new thread and will interrupt
+the parent thread if the call times out. 
+
+to pass info
+
+```
+ UserContextFilter implements Filter 
+
+ @Override
+public void doFilter(
+ServletRequest servletRequest,
+ServletResponse servletResponse,
+FilterChain filterChain)
+
+UserContextHolder
+.getContext()
+.setCorrelationId(
+httpServletRequest.getHeader(UserContext.CORRELATION_ID) );
+
+filterChain.doFilter(httpServletRequest, servletResponse);
+
+
+UserContextHolder {
+private static final ThreadLocal<UserContext> userContext
+= new ThreadLocal<UserContext>();
+public static final UserContext getContext(){
+
+
+Custom 	HystrixConcurrencyStrategy if needed
+```
+
+page 176 is custom concurrency strategy
+
+
+
+## routing
+Zuul
+
+
+ key behaviors such as security, logging, and tracking of users across
+
+filter and router for all the microservice
+calls in your application. This cross-cutting concern is called a services gateway. 
+
+
+ single Policy Enforcement Point (PEP)
+
+ Static routing—A service gateway places all service calls behind a single URL
+
+
+ service gateway stateless
+
+
+ `<artifactId>spring-cloud-starter-zuul</artifactId>`
+
+  @EnableZuulProxy (@EnableZuulServer is used when you want to build your own routing service and not use any Zuul prebuilt capabilities. )
+
+
+  ```
+  eureka:
+instance:
+preferIpAddress: true
+client:
+registerWithEureka: true
+fetchRegistry: true
+serviceUrl:
+defaultZone: http://localhost:8761/eureka/
+
+
+zuul:
+ignored-services: 'organizationservice'
+prefix: /api
+
+routes:
+	organizationservice: /organization/**
+	licensestatic:
+		path: /licensestatic/**
+		url: http://licenseservice-static:8081
+  ```
+
+  http://localhost:5555/organizationservice/v1/organizations/e254f8c-c442-4ebea82a-e2fc1d1ff78a
+Your Zuul server is accessed via http://localhost:5555.
+
+
+ http://localhost:5555/routes.
+
+
+ Zuul will terminate and return an HTTP 500 error for any call that takes longer than one second to
+process a request. (This is the Hystrix default.)
+
+### Zuul filters
+
+Zuul filters apply shared logic to requests routed through the gateway. **Pre-filters** run before the target service, often to validate authentication, authorization, or request headers. **Route filters** can change where a request goes, such as sending a small percentage of traffic to a newer service version. **Post-filters** run after the service responds and can log, handle errors, or remove sensitive data before returning the response.
+
+#### Example filter chain
+
+1. **`TrackingFilter` (pre-filter):** Ensures every incoming request has a correlation ID. Services can pass this ID along in their calls so logs from the whole request flow can be connected.
+2. **`SpecialRoutesFilter` (route filter):** When a request reaches `run()`, it calls the SpecialRoutes service with the target service ID to look up an A/B routing record. If a record exists, `useSpecialRoute()` uses the configured route weight and a random number to decide whether to send the request to the alternate service. When selected, the filter builds the alternate URL from the request URI, configured endpoint, and service ID, then `forwardToSpecialRoute()` forwards the request. Requests that do not match a record or weight continue on the normal route. 
+
+Page 214 The forwardToSpecialRoute invokes the alternative service
+
+3. **`ResponseFilter` (post-filter):** Adds the correlation ID to the response header so the client can refer to the request when reporting an issue.
+
+
+ Zuul, you have to extend the ZuulFilter class and then
+override four methods: filterType(), filterOrder(), shouldFilter(), and
+run(). 
+
+
+```
+public String getCorrelationId(){
+RequestContext ctx = RequestContext.getCurrentContext();
+if (ctx.getRequest() .getHeader(CORRELATION_ID) !=null) {
+return ctx.getRequest() .getHeader(CORRELATION_ID);
+}
+else{
+return ctx.getZuulRequestHeaders() .get(CORRELATION_ID);
+}}
+```
+
+
+inject corr id to putgoing
+
+```
+UserContextInterceptor
+implements ClientHttpRequestInterceptor {
+@Override
+public ClientHttpResponse intercept(
+HttpRequest request, byte[] body,
+ClientHttpRequestExecution execution)
+throws IOException {
+HttpHeaders headers = request.getHeaders();
+headers.add(
+UserContext.CORRELATION_ID,
+UserContextHolder
+.getContext()
+.getCorrelationId());
+headers.add(UserContext.AUTH_TOKEN,
+UserContextHolder
+.getContext()
+.getAuthToken());
+return execution.execute(request, body);
+```
+
+
+## Auth
+you look at the following Spring tutorial:
+https://spring.io/blog/2015/02/03/sso-with-oauth2-angular-js-and-springsecurity-part-v.
+
+
+A resource owner—A resource owner defines what applications can call their service, which users are allowed to access the service, and what they can do with
+the service. Each application registered by the resource owner will be given an
+application name that identifies the application along with an application
+secret key. 
+
+
+A protected resource—This is the resource (in our case, a microservice)
+
+
+<img src="https://i.ibb.co/6czXDxsK/image.png" alt="image" border="0">
+
+
+The OAuth2 specification has four types of grants:
+-  Password
+-  Client credential
+-  Authorization code
+-  Implicit
+
+
+```
+<artifactId>spring-cloud-security</artifactId>
+</dependency>
+<dependency>
+<groupId>org.springframework.security.oauth</groupId>
+<artifactId>spring-security-oauth2</artifactId>
+
+@EnableAuthorizationServer
+
+@RequestMapping(value = { "/user" }, produces = "application/json")
+public Map<String, Object> user(OAuth2Authentication user) {
+Map<String, Object> userInfo = new HashMap<>();
+userInfo.put(
+"user",
+user.getUserAuthentication()
+.getPrincipal());
+userInfo.put(
+ "authorities",
+AuthorityUtils.authorityListToSet(
+user.getUserAuthentication()
+.  getAuthorities()));
+return userInfo;
+}
+
+
+
+OAuth2Config extends AuthorizationServerConfigurerAdapter
+
+//Imports removed for conciseness
+@Configuration
+public class OAuth2Config extends AuthorizationServerConfigurerAdapter {
+@Autowired
+private AuthenticationManager authenticationManager;
+@Autowired
+private UserDetailsService userDetailsService;
+@Override
+public void configure(ClientDetailsServiceConfigurer clients) throws
+Exception {
+clients.inMemory()
+.withClient("eagleeye")
+.secret("...")
+.authorizedGrantTypes(
+ "refresh_token",
+ "password",
+ "client_credentials"
+.scopes("webclient","mobileclient");
+}
+@Override
+public void configure(
+ AuthorizationServerEndpointsConfigurer endpoints)
+throws Exception {
+endpoints
+.authenticationManager(authenticationManager)
+.userDetailsService(userDetailsService);
+}
+}
+
+
+
+
+ WebSecurityConfigurer
+ extends
+WebSecurityConfigurerAdapter 
+
+@Override
+protected void configure(
+AuthenticationManagerBuilder auth)
+ throws Exception {
+auth.inMemoryAuthentication()
+.withUser("john.carnell")
+ .password("password1")
+ .roles("USER")
+.and()
+...
+```
+
+
+/auth/oauth/token endpoint 
+
+
+### protected resource part
+<artifactId>spring-security-oauth2</artifactId>
+
+```
+security:
+oauth2:
+resource:
+userInfoUri: http://localhost:8901/auth/user
+
+
+@EnableResourceServer
+
+
+@confi...
+
+
+ResourceServerConfiguration extends
+ResourceServerConfigurerAdapter {
+@Override
+public void configure(HttpSecurity http) throws Exception{
+http.authorizeRequests().anyRequest().authenticated(); // http
+.authorizeRequests()
+.antMatchers(HttpMethod.DELETE, "/v1/organizations/**")
+.hasRole("ADMIN")
+.anyRequest()
+.authenticated();
+```
+
+
+
+`zuul.sensitiveHeaders: Cookie,Set-Cookie`
+
+
+
+```
+@Bean
+public OAuth2RestTemplate oauth2RestTemplate(
+OAuth2ClientContext oauth2ClientContext,
+OAuth2ProtectedResourceDetails details) {
+return new OAuth2RestTemplate(details, oauth2ClientContext);
+}
+
+
+@Autowired
+OAuth2RestTemplate restTemplate;
+
+
+ResponseEntity<Organization> restExchange =
+restTemplate.exchange(
+
+"http://zuulserver:5555/api/organization
+ /v1/organizations/{organizationId}",
+HttpMethod.GET,
+null, Organization.class, organizationId);
+```
+
+
+For both the authentication service and the two microservices (licensing and organization service) that are going to be protected by OAuth2, you’ll need to add a new
+Spring Security dependency to their Maven pom.xml files to include the JWT OAuth2
+libraries.
+
+setup JWTTokenStoreConfig as seem om page 239
+
+
+, http://jsonwebtoken.io, 
+
+
+
+ JWTTokenEnhancer implements TokenEnhancer 
+
+ ```
+ @Override
+public OAuth2AccessToken enhance(
+OAuth2AccessToken accessToken,
+ OAuth2Authentication authentication)
+ {
+Map<String, Object> additionalInfo = new HashMap<>();
+String orgId = getOrgId(authentication.getName());
+additionalInfo.put("organizationId", orgId);
+((DefaultOAuth2AccessToken) accessToken)
+.setAdditionalInformation(additionalInfo);
+return accessToken;
+ ```
+
+### JWT summary
+
+JSON Web Tokens (JWTs) are compact, Base64-encoded tokens that can travel in URLs or HTTP headers. The issuing authentication service signs a token so a receiving service can verify it and read its claims, such as user details and expiration, without calling the issuer for each request. The issuer can also include extra context in the token. A signature protects integrity; it does not encrypt the token contents.
+
+## Distributed tracing and log aggregation
+
+Spring Cloud Sleuth instruments service calls and propagates correlation IDs so traces can be collected in Zipkin. Zipkin visualizes a request across services and helps locate latency hotspots. Papertrail aggregates logs from multiple sources into a searchable central store.
+
+### parsing
+```
+<dependency>
+<groupId>io.jsonwebtoken</groupId>
+<artifactId>jjwt</artifactId>
+<version>0.7.0</version>
+</dependency
+
+
+Claims claims =
+Jwts.parser()
+ .setSigningKey(
+ serviceConfig
+.getJwtSigningKey()
+
+.getBytes("UTF-8"))
+.parseClaimsJws(authToken)
+.getBody();
+result = (String) claims.get("organizationId");
+```
+
+
+### practises
+
+SSL
+
+Locking down your outbound ports can prevent data from
+being leaked off your service in the event that the service itself has been compromised
+
+pvt vs public
+
+
+## Event-driven architecture Spring Cloud Stream
+
+Event Driven Architecture (EDA). It’s also known as Message
+Driven Architecture (MDA)
+
+caching - invalidating - 
+
+
+ Apache Avro (https://
+avro.apache.org/) if you need versioning
+
+
+Apache Kafka project and RabbitMQ
+
+
+<img src="https://i.ibb.co/wZw1vrQz/image.png" alt="image" border="0">
+
+```
+<dependency>
+<groupId>org.springframework.cloud</groupId>
+<artifactId>spring-cloud-stream</artifactId>
+
+<dependency>
+<groupId>org.springframework.cloud</groupId>
+<artifactId>spring-cloud-starter-stream-kafka</artifactId>
+
+
+@EnableBinding(Source.class)
+
+
+@Component
+public class SimpleSourceBean {
+private Source source;
+
+
+publishOrgChange(action,orgId)
+{new OrganizationChangeModel(
+OrganizationChangeModel.class.getTypeName(),
+action,
+orgId,
+UserContext.getCorrelationId());
+source
+.output()
+.send(
+MessageBuilder
+.withPayload(change)
+.build());}
+
+
+
+output:
+	destination: orgChangeTopic
+	content-type: application/json
+kafka:
+	binder:
+		zkNodes: localhost
+		brokers: localhos
+
+```
+
+### consumer
+
+
+```
+@EnableBinding(Sink.class)
+
+Appl{}
+@StreamListener(Sink.INPUT)
+public void loggerSink(
+OrganizationChangeModel orgChange) {
+
+
+
+cloud:
+stream:
+bindings:
+input:
+destination: orgChangeTopic
+content-type: application/json
+group: licensingGroup
+binder:
+zkNodes: localhost
+brokers: localhost
+```
+
+
+### redis
+```
+
+<groupId>org.springframework.data</groupId>
+<artifactId>spring-data-redis</artifactId>
+<version>1.7.4.RELEASE</version>
+
+
+<groupId>redis.clients</groupId>
+<artifactId>jedis</artifactId>
+<version>2.9.0</version>
+
+<groupId>org.apache.commons</groupId>
+<artifactId>commons-pool2</artifactId>
+<version>2.0</version>
+
+
+
+@Bean
+public JedisConnectionFactory jedisConnectionFactory() {
+JedisConnectionFactory jedisConnFactory = new
+JedisConnectionFactory();
+jedisConnFactory.setHostName( serviceConfig.getRedisServer() );
+jedisConnFactory.setPort( serviceConfig.getRedisPort() );
+return jedisConnFactory;
+}
+
+
+
+@Repository
+public class OrganizationRedisRepositoryImpl implements
+OrganizationRedisRepository {
+private static final String HASH_NAME="organization";
+private RedisTemplate<String, Organization> redisTemplate;
+
+
+
+hashOperations.put(HASH_NAME, org.getId(), org);
+```
+
+
+### Defining custom channels 
+page 281
+
+interface CustomChannels {
+@Input("inboundOrgChanges")
+SubscribableChannel orgs();
+
+
+@OutputChannel(“outboundOrg”)
+MessageChannel outboundOrg();
+
+
+
+
+stream:
+bindings:
+inboundOrgChanges:
+destination: orgChangeTopic
+content-type: application/json
+group: licensingGroup
+
+
+
+@EnableBinding(CustomChannels.class)
+public class OrganizationChangeHandler {
+@StreamListener("inboundOrgChanges")
+public void loggerSink(OrganizationChangeModel orgChange)
+
+
+## distri tracing: Spring Cloud Sleuth and Zipkin
+
+Spring Cloud Sleuth instruments service calls and propagates correlation IDs so trace data can be sent to Zipkin. Zipkin visualizes a request across services and helps find latency hotspots. Papertrail aggregates logs from multiple sources into a searchable central store.
+
+
+```
+<groupId>org.springframework.cloud</groupId>
+<artifactId>spring-cloud-starter-sleuth</artifactId>
+```
+
+
+Trace line
+1. Application name: The name of the
+service being logged.
+2. Trace ID: A unique identifier for the user’s
+request that will be carried across all
+service calls in that request.
+3. Span ID: A unique identifier for a single segment in the overall
+user request. For multi-service calls, there will be one span ID
+for each service call in the user transaction.
+4. Send to Zipkin: Flag indicating
+whether the data will be sent
+to the Zipkin server for tracing.
+
+<img src="https://i.ibb.co/nqdtzCqv/image.png" alt="image" border="0">
+
+
+Define a Logspout Docker container (https://github.com/gliderlabs/logspout) to capture standard out from all the Docker containers.
+
+
+Papertrail allows you to send log data to it via a Syslog call (https://
+en.wikipedia.org/wiki/Syslog). Syslog is a log messaging format that originated in
+UNIX.
+
+
+
+. The docker/common/dockercompose.yml file you need to modify should have the following entry added to it:
+
+```
+logspout:
+	image: gliderlabs/logspout
+	command: syslog://logs5.papertrailapp.com:21218
+	volumes:
+	- /var/run/docker.sock:/var/run/docker.sock
+```
+
+
+A much simpler solution is to write a Zuul “POST” filter that
+will inject the trace ID in the HTTP response.
+
+```
+ResponseFilter extends ZuulFilter{
+@Autowired
+Tracer tracer;
+
+@override
+public Object run() {
+RequestContext ctx = RequestContext.getCurrentContext();
+ctx.getResponse()
+ .addHeader("tmx-correlation-id",
+ tracer.getCurrentSpan().traceIdString());
+```
+
+
+`<artifactId>spring-cloud-sleuth-zipkin</artifactId>`
+
+
+@EnableZipkinStreamServer annotation simplifies the use of Zipkin with RabbitMQ and Kafka.
+
+
+In-memory data
+2 MySQL: http://mysql.com
+3 Cassandra: http://cassandra.apache.org
+4 Elasticsearch:
+
+
+```
+Span newSpan = tracer.createSpan("readLicensingDataFromRedis");
+... do work
+newSpan.tag("peer.service", "redis");
+newSpan.logEvent(
+org.springframework.cloud.sleuth.Span.CLIENT_RECV);
+tracer.close(newSpan);
+```
+
+
+## Deploy
+ Travis CI  .travis.yml 
+```
+language: java
+jdk:
+- oraclejdk8
+cache:
+directories:
+- "$HOME/.m2"
+sudo: required
+services:
+- docker
+notifications:
+email:
+- youremail@gmail.com
+on_success: always
+on_failure: always
+branches:
+only:
+- master
+env:
+global:
+# Remove for conciseness
+before_install:
+- gem install travis -v 1.8.5 --no-rdoc --no-ri
+- sudo curl -o /usr/local/bin/ecs-cli
+ https://s3.amazonaws.com/amazon-ecs-cli/
+ ecs-cli-linux-amd64-lates
+```
+To add an encrypted environment variable, you must encrypt the environment
+variable using the travis
+
+
+ ECR
+
+ postfgres 5432
+
+
+ ```
+ ecs-cli configure --region us-west-1 \
+--access-key $AWS_ACCESS_KEY \
+--secret-key $AWS_SECRET_KEY \
+--cluster spmia-tmx-dev
+
+ecs-cli compose --file docker/common/docker-compose.yml up
+ ```
+
+
+ (http://martinfowler.com/bliki/PhoenixServer.html)
+
+
+ Netflix’s Chaos Monkey (https://github.com/
+Netflix/SimianArmy/wiki/Chaos-Monkey) to randomly select and kill servers. 
+
+
+Maven/Spotify Docker Plugin (https://github.com/spotify/docker-maven-plugin)
+—While we use vanilla Maven to compile, test, and package Java code, a key
+Maven plug-in we use is Spotify’s Docker plugin
+
+
+Ansible (https://github.com/ansible/ansible), Puppet (https://
+github.com/puppetlabs/puppet), or Chef (https://github.com/chef/chef) to
+install and configure the operating systems onto the virtual machine or container images being built.

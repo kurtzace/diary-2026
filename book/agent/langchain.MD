@@ -371,7 +371,7 @@ Production apps → Pinecone or Weaviate environment setup
 
 
 # langgraph
-
+state is immutable
 ```
 from typing import Annotated
 from typing_extensions import TypedDict
@@ -420,4 +420,71 @@ builder.add_edge('tools', 'tool_calling_llm')
 
 graph = builder.compile()
 
+```
+
+checkpointing and threads - save state - Postgres checkpointer/inmemory checkpointer
+
+
+
+
+## Checkpointing and Threads
+
+A checkpointer saves graph state across invocations. Use a stable `thread_id` to resume the same conversation or workflow after a restart. Postgres is suitable for durable storage; `InMemorySaver` is useful for local experiments.
+
+```python
+from langgraph.checkpoint.postgres import PostgresSaver
+
+# Create and initialize the Postgres connection as required by your setup.
+checkpointer = PostgresSaver(connection)
+graph = builder.compile(checkpointer=checkpointer)
+
+config = {"configurable": {"thread_id": "CLM-1003"}}
+graph.invoke(claim, config, durability="sync")
+
+# Continue the same thread after a restart or crash.
+graph.invoke(None, config)
+```
+
+`durability="sync"` waits for the checkpoint write before continuing. Reusing the same `thread_id` loads the saved state; a different ID starts a separate thread.
+
+
+## Human approval
+```
+def approval(state: ClaimState):
+    """Wait for a handler to approve a payout over the limit."""
+    print(f"{state['claim_id']} needs a handler to approve ${state['payout']:,.2f}")
+    answer = interrupt({"claim_id": state["claim_id"], "payout": state["payout"], "rationale": state["rationale"]})
+    return {"approved_by": answer["handler"]}
+```
+
+then 
+```
+result = graph.invoke(Command(resume={"handler": "Priya Raman"}), config, durability="sync")
+```
+
+Agent is unsure, what handler sees (decision/amount/reasons/policy section). what can they do (approve / reject / change amt with note for agent), what gets recorded (who/when/what they were shown)
+
+
+Supabase - postgres db in cloud - free not always running. Sign in file storage
+
+Diret conn -> session pooler -> connection string
+
+`claims_agent.get_graph().draw_mermaid()`
+
+```
+class ClaimState(TypedDict):
+    """What the graph keeps for one claim."""
+
+    messages: Annotated[list, add_messages]
+    claim_id: str
+    decision: str
+    payout: float
+    rationale: str
+    approved_by: str
+
+
+
+model_with_tools = luna.bind_tools([calculate_payout])
+decider = luna.with_structured_output(ClaimDecision)
+system_message = SystemMessage(f"{INSTRUCTIONS}\n{policy_wording}\n")
 ```

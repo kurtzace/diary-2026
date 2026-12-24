@@ -631,12 +631,40 @@ Markletplace: glama.ai
 
 Eg: qdrant vector database mcp
 
-## Memory
+```
+MEMORY = Path("qdrant_data").resolve()
+shutil.rmtree(MEMORY, ignore_errors=True)
+MEMORY_ENV = {"QDRANT_LOCAL_PATH": str(MEMORY), "COLLECTION_NAME": "memory"}
+
+parameters = {"transport": "stdio", "command": "uvx", "args": ["--python", "3.12.12", "mcp-server-qdrant@0.8.1"], "env": MEMORY_ENV}
+
+client = MultiServerMCPClient({ "memory": parameters})
+
+memory_tools = await client.get_tools()
+
+
+search = [memory_tool for memory_tool in memory_tools if memory_tool.name == "qdrant-find"][0]
+
+results = await search.ainvoke({"query": "a gadget for watching films on a wall"})
+```
+https://github.com/ed-donner/undercover/blob/main/labs/week2day2.ipynb 
+
+
+
+
+### Memory
 Short term mem
 
 long term mem 
 
 AWS bedrock agentcore (semantic mem/pref/summary/episodic)
+
+
+## Durable execution / Langgraph
+
+long running, stateful
+
+book\agent\langchain.MD 
 
 
 # Spec driven BMAD book By : Marlon Vidal Ferreira
@@ -808,3 +836,10 @@ also langfuse exp
 ```
 https://github.com/ed-donner/undercover/blob/main/labs/week2day1.ipynb
 ```
+
+
+## todo learning
+OpenAI Agents SDK
+Google ADK
+CrewAI
+Pydantic AI
