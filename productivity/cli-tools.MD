@@ -32,3 +32,11 @@ dependencies = [
     "pydantic>=2.0",
 ]
 ```
+
+
+
+### Httppie
+
+https://httpie.io/docs/cli/optional-get-and-post
+
+`http POST pie.dev/post hello=world`

@@ -774,6 +774,15 @@ IN or /bmad‑investigate: Forensic investigation
 
 Code review workflow: Blind hunter (logic errors/sil failu), edge case hunger, Acceptance auditor
 
+
+# Book Harness Engineering 
+Design Patterns for Securing Long-Horizon Multi-Agent AI Systems
+
+Ken Huang
+
+
+
+
 # TODO
 ```
 This lab is about experimenting with different LLMs and Agents to understand the accuracy, cost and speed.
