@@ -1,0 +1,28 @@
+@startuml
+title Typical Java service request flow
+autonumber
+actor Caller
+participant "Controller / adapter" as Controller
+participant "Input validation" as Validation
+participant "Service / domain logic" as Service
+participant "Repository or client" as Boundary
+database "Database" as Database
+participant "Mapper + response" as Mapper
+
+Caller -> Controller : request
+Controller -> Validation : parse and validate input
+Validation --> Controller : validated command
+Controller -> Service : execute use case
+Service -> Boundary : load or update data
+Boundary -> Database : parameterized operation
+Database --> Boundary : result
+Boundary --> Service : domain data
+Service --> Mapper : result
+Mapper --> Controller : response DTO
+Controller --> Caller : success or mapped error
+
+note over Service,Boundary
+  Unit-test business behavior with controlled collaborators.
+  Test persistence and HTTP boundaries in isolated integration tiers.
+end note
+@enduml

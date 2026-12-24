@@ -1,0 +1,27 @@
+@startuml
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontColor #183C31
+skinparam titleFontColor #183C31
+skinparam titleBackgroundColor #E7F4EB
+skinparam titleBorderColor #A3C9B5
+skinparam arrowColor #397C61
+skinparam rectangleBackgroundColor #E7F4EB
+skinparam rectangleBorderColor #397C61
+skinparam rectangleFontColor #183C31
+skinparam activityBackgroundColor #E7F4EB
+skinparam activityBorderColor #397C61
+skinparam activityFontColor #183C31
+title Helping people develop and take ownership
+top to bottom direction
+rectangle "Share context\nand expectations" as context
+rectangle "Offer a meaningful\nchallenge" as challenge
+rectangle "Coach and give\nspecific feedback" as feedback
+rectangle "Celebrate milestones\nand contribution" as recognize
+rectangle "Share knowledge\nwith others" as share
+context --> challenge
+challenge --> feedback
+feedback --> recognize
+recognize --> share
+share --> context : learning
+@enduml

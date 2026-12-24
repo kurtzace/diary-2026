@@ -1,0 +1,29 @@
+@startuml
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontColor #183C31
+skinparam titleFontColor #183C31
+skinparam titleBackgroundColor #E7F4EB
+skinparam titleBorderColor #A3C9B5
+skinparam arrowColor #397C61
+skinparam rectangleBackgroundColor #E7F4EB
+skinparam rectangleBorderColor #397C61
+skinparam rectangleFontColor #183C31
+skinparam activityBackgroundColor #E7F4EB
+skinparam activityBorderColor #397C61
+skinparam activityFontColor #183C31
+title AI-assisted engineering with human accountability
+start
+:Define intent and acceptance criteria;
+:Provide relevant, bounded context;
+:Agent proposes an artifact or action;
+:Engineer reviews the proposal;
+:Run functional, security, and quality checks;
+if (Evidence sufficient?) then (yes)
+  :Authorized person decides and integrates;
+  :Observe outcomes and improve;
+else (no)
+  :Revise, gather evidence, or stop;
+endif
+stop
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+' Editable map for linkedin-leadership-cover.png.
+' The companion shell script composes the profile-safe title and 1584x396 canvas.
+top to bottom direction
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam dpi 240
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam rectangle {
+  BackgroundColor #143746
+  BorderColor #326C76
+  FontColor #F2FAF8
+  RoundCorner 18
+}
+skinparam nodesep 14
+skinparam ranksep 14
+rectangle "<color:#66E2C0><b>PRODUCT & STRATEGY</b></color>\nDiscovery · Roadmaps · Value\nPrioritization · Trade-offs" as product
+rectangle "<color:#66E2C0><b>PLATFORM & ARCHITECTURE</b></color>\nCloud · APIs · Modernization\nScalability · Engineering standards" as platform
+rectangle "<color:#66E2C0><b>AI & AUTOMATION</b></color>\nAgents · MCP · Small models\nTesting · Human oversight" as ai
+rectangle "<color:#66E2C0><b>PEOPLE & CULTURE</b></color>\nMentoring · Recognition · Inclusion\nTeam building · Collaboration" as people
+rectangle "<color:#66E2C0><b>RELIABILITY & SECURITY</b></color>\nObservability · Privacy · Recovery\nIncidents · Change governance" as reliability
+rectangle "<color:#66E2C0><b>BUSINESS & DELIVERY</b></color>\nEntrepreneurship · Estimation\nCustomer outcomes · Execution" as business
+product -[hidden]right- platform
+platform -[hidden]right- ai
+people -[hidden]right- reliability
+reliability -[hidden]right- business
+product -[hidden]down- people
+platform -[hidden]down- reliability
+ai -[hidden]down- business
+@enduml

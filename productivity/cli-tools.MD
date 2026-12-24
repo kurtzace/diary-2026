@@ -1,5 +1,6 @@
 The git checkout --orphan <new_branch> command creates a new branch that has no parent commits and no commit history
 
+To render the SVGs again with the Minty theme, run `plantuml -tsvg -theme minty *.puml` from that folder.
 
 ## uv
 - uv init: Initialize a new Python project in the current directory.
@@ -31,3 +32,11 @@ dependencies = [
     "pydantic>=2.0",
 ]
 ```
+
+
+
+### Httppie
+
+https://httpie.io/docs/cli/optional-get-and-post
+
+`http POST pie.dev/post hello=world`

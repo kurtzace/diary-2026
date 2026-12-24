@@ -1,0 +1,17 @@
+@startuml
+title A focused agent workflow
+start
+:Read project guidance, build config, and nearby code;
+:Trace the relevant entry point and behavior;
+:Choose the smallest change at the correct boundary;
+:Implement with focused tests and controlled dependencies;
+:Run the repository's configured checks;
+if (Checks pass?) then (yes)
+  :Report the change and evidence;
+  stop
+else (no)
+  :Inspect failure and likely cause;
+  :Fix the issue or report the blocker;
+  stop
+endif
+@enduml
