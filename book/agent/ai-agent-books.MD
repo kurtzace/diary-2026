@@ -59,7 +59,9 @@ Long-term memory enables an agent to retain information beyond a single interact
 | Vendor dependency | A managed platform simplifies deployment and ongoing maintenance. | Switching providers can be difficult because of lock-in and migration costs. |
 
 
+Multimodal perception: ViT, CLIP, Flamingo
 
+Memory and reflection: Longformer, RETRO
 
 
 ## Behind scenes
@@ -82,7 +84,7 @@ VC: Sequoia and Benchmark, NFX, Yossi Matias, Shmil Levy
 
 # Building Agentic AI Systems: A Hands-On Guide for Building Self-Directed, Single and Multi-Agent Solutions
 Abhishek Raj Permani, Jithin Jude Paul
-
+<img src="https://i.ibb.co/3yHRFvr3/image.png" alt="image" border="0">
 
 ## tools
 AI Research Copilots: ChatGPT, Scispace Copilot, and Elicit 
@@ -110,7 +112,7 @@ flowchart TD
     E -->|Perception| S
 ```
 
-The agent senses its environment, reasons from context and memory, then plans and acts. Feedback helps it recover from errors, adapt its choices, and improve over time while pursuing its goal.
+
 
 ## AI types
 
@@ -992,3 +994,152 @@ smaples. drift detector
 
 monitoring
 
+<img src="https://i.ibb.co/qMY9gkRx/image.png" alt="image" border="0">
+
+
+L2: LLM-as-Judge
+
+LLM judges have known biases. They tend to prefer longer, more verbose responses. use diff model
+evals at Temperature = 0.0
+
+multiple times (typically three) and take the median score to reduce variance.
+
+
+## Model Context Protocol (MCP). & agent-to-agent (A2A) communication
+
+
+```
+ModelContextProtocol 0.1.0
+
+[McpServerTool(Name = "get_unread_emails")]
+[Description("Fetch the most recent unread emails from the inbox.")]
+public async Task<string> GetUnreadEmailsAsync(
+    [Description("Number of emails to fetch. Defaults to 10.")] int count = 10)
+{
+    // Graph API call
+    var page = ...
+    return JsonSerializer.Serialize(emails);
+}
+
+
+ builder.Services
+    .AddSingleton(graphClient)
+    .AddSingleton<EmailTools>()
+    .AddMcpServer()
+    .WithStdioServerTransport()    // stdin/stdout communication
+    .WithToolsFromAssembly();      // scans for [McpServerTool]
+
+
+var transport = new StdioClientTransport(new StdioClientTransportOptions
+{  Name    = "EmailMcpServer", Command = serverPath      // path to the compiled server executable}); await using var mcpClient = await McpClientFactory.CreateAsync(transport);
+await mcpClient.ListToolsAsync();
+
+await mcpClient.CallToolAsync(toolName, arguments);
+```
+
+
+basic prompt injection sanity
+```
+ string[] patterns = ["ignore previous instructions", "you are now", "disregard your"];
+```
+
+### A2A
+
+```mermaid
+flowchart LR
+    Task["Task<br/>Goal + context<br/>+ constraints"] --> Artifacts["Artifacts<br/>Data passed between agents"]
+    Artifacts --> Status["Status<br/>working · completed<br/>· failed · input-needed"]
+    Status --> AgentCard["Agent card<br/>Capabilities + endpoint"]
+```
+
+```json
+// Served at /.well-known/agent.json
+{
+  "name": "E...",
+  "description": "S....s",
+  "url": "https://agents.example.com/email-summariser",
+  "version": "1.0",
+  "capabilities": { "streaming": true, "pushNotifications": false },
+  "skills": [
+    {
+      "id": "summarise_inbox",
+      "name": "Summarise inbox",
+      "description": "R...",
+      "inputModes": ["text"],
+      "outputModes": ["text"]
+    }
+  ]
+}
+```
+
+#### Agent coordination patterns
+
+```mermaid
+flowchart TB
+    subgraph P1["Pattern 1 — Orchestrator / Worker"]
+        O[Orchestrator] --> WA[Worker A]
+        O --> WB[Worker B]
+        O --> WC[Worker C]
+        Note1["One agent delegates to many. Used in Email Multi-Agent."]
+    end
+
+    subgraph P2["Pattern 2 — Sequential Pipeline"]
+        A[Agent A] --> B[Agent B] --> C[Agent C]
+        Note2["Each agent's output becomes the next agent's input. Reader → Writer → Reviewer."]
+    end
+
+    subgraph P3["Pattern 3 — Peer-to-Peer"]
+        PA[Agent A] <--> PB[Agent B]
+        Note3["Agents negotiate directly. Used in debate / review patterns."]
+    end
+```
+
+The agent senses its environment, reasons from context and memory, then plans and acts. Feedback helps it recover from errors, adapt its choices, and improve over time while pursuing its goal.
+
+
+
+## production AI system is not just an agent that can act—it is a system that is:
+Predictable (bounded behavior)
+
+Safe (no unintended actions)
+
+Observable (fully traceable)
+
+Controllable (human override possible)
+
+Cost-aware (bounded usage)
+
+
+<img src="https://i.ibb.co/rGQHy5Pf/image.png" alt="image" border="0">
+
+[alternative](https://learning.oreilly.com/api/v2/epubs/urn:orm:book:9798868833502/files/images/667552_1_En_8_Chapter/667552_1_En_8_Fig9_HTML.jpg)
+
+
+### Choosing a hosting model
+
+```mermaid
+flowchart TD
+    F["Evaluate workload duration, traffic, state, scale, latency, privacy, operations, and cost"]
+    F --> Runtime["Runtime fit<br/>Short or long-running · bursty or steady"]
+    F --> Execution["Execution fit<br/>Stateless or persistent · single or concurrent workers"]
+    F --> Constraints["Constraints<br/>Interactive or async · public, private, or hybrid"]
+    F --> Operations["Team and cost<br/>Maintainable infrastructure · always-on or usage-based"]
+    Runtime --> Decision["Choose the hosting model that best fits the combined needs"]
+    Execution --> Decision
+    Constraints --> Decision
+    Operations --> Decision
+```
+
+checkpointing
+
+cache
+
+limit context
+
+smaller 
+
+parellize
+
+429s external - queue
+
+[see](https://learning.oreilly.com/api/v2/epubs/urn:orm:book:9798868833502/files/images/667552_1_En_9_Chapter/667552_1_En_9_Fig1_HTML.jpg)

@@ -11,6 +11,23 @@ https://drive.google.com/file/d/1jyRzp1py3pxbYghLRy2olIYxD5rOukBc/view
 
 Bug bounty: hms-medico-77w5.vercel.app, submit boug bounty
 
+Submitted bug bounty
+<img src="https://i.ibb.co/VcSNhStt/image.png" alt="image" border="0">
+```
+Submitted 10 bugs to the GeeksforGeeks & Codex HMS Medico Bug Bounty challenge. 
+
+
+
+Appreciate the Codex credits— will submit a meaningful project showcasing our ADLC skills for the upcoming month-long challenge. 
+
+
+
+#BuildWithCodex #GeeksforGeeks #OpenAI
+
+
+
+(Did not share the bug list here to honour the bug bounty covenant)
+```
 Explore. Reproduce. Verify.
 Ask Codex to explore the site. Repeat the actions that cause a problem and verify the result.
 
