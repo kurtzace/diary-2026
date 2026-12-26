@@ -354,3 +354,644 @@ example internet sample
 `{"instruction": "Provide a minimal C snippet that demonstrates the POSIX mmap() usage with proper error handling.", "input": "", "output": "#include <stdio.h>\n#include <stdlib.h>\n#include <sys/mman.h>\n#include <sys/stat.h>\n#include <fcntl.h>\n#include <unistd.h>\n\nint main() {\n    int fd = open(\"example.txt\", O_RDWR | O_CREAT, 0644);\n    if (fd == -1) { perror(\"open\"); exit(1); }\n    off_t sz = 4096;\n    if (ftruncate(fd, sz) == -1) { perror(\"ftruncate\"); close(fd); exit(1); }\n    char *map = mmap(NULL, sz, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);\n    if (map == MAP_FAILED) { perror(\"mmap\"); close(fd); exit(1); }\n    munmap(map, sz);\n    close(fd);\n    return 0;\n}"}`
 
 
+## semantic cache
+
+
+What is semantic caching?
+
+Traditional caching requires an exact key match:
+
+"What is your refund policy?"
+
+will not match:
+
+"Can I get my money back?"
+
+Semantic caching converts the incoming query into an embedding—a numerical vector representing its meaning—and searches for a previously answered question with a similar vector.
+
+User query
+   ↓
+Normalize and classify intent
+   ↓
+Generate embedding
+   ↓
+Search semantic cache
+   ↓
+Similarity above threshold?
+   ├── Yes → return cached response
+   └── No  → call LLM/RAG → store response
+
+This is useful because many users ask the same question using different wording.
+
+For example:
+
+Query	Meaning
+
+“How do I get a refund?”	Refund request
+“Can I get my money back?”	Refund request
+“What is the refund process?”	Refund request
+
+
+All three should ideally map to nearby vectors.
+
+How do embeddings understand red and Red?
+
+An embedding model normally converts text into vectors. Good embedding models are relatively insensitive to:
+
+- Capitalisation: red vs Red
+- Minor punctuation differences
+- Word order in some cases
+- Synonyms and paraphrases
+- Similar contextual meaning
+
+So red and Red are generally expected to produce almost identical embeddings.
+
+However, this should not be blindly assumed. Embeddings are not a guarantee of correctness. For example:
+
+"Apple stock price"
+"Apple fruit price"
+
+may share some semantic similarity but require different answers.
+
+Therefore, semantic caching should combine embeddings with additional controls:
+
+1. Text normalisation
+   Convert case, whitespace, punctuation and formatting consistently.
+
+2. Intent classification
+   Determine whether both queries belong to the same business intent.
+
+3. Metadata filtering
+   Filter by tenant, language, geography, product, user, permissions and data version.
+
+4. Similarity threshold
+   Only reuse the response if similarity is sufficiently high.
+
+5. Optional reranking
+   Use a cross-encoder or small classifier to compare the original query and candidate cache entry more precisely.
+
+The cache decision should be closer to:
+
+cache_hit =
+    semantic_similarity >= threshold
+    AND same_intent
+    AND same_scope
+    AND response_is_fresh
+
+rather than:
+
+cache_hit = nearest_vector
+
+Tools mentioned in the article
+
+Redis and RedisVL
+
+Redis can act as both:
+
+- A normal key-value cache
+- A vector database for embedding search
+
+RedisVL provides vector search abstractions and supports operations such as:
+
+- Storing embeddings
+- Performing similarity search
+- Applying metadata filters
+- Managing indexes
+- Integrating with LLM applications
+
+A cache record could contain:
+
+{
+  "query": "How do I request a refund?",
+  "embedding": [0.12, -0.44, 0.83],
+  "response": "You can request a refund within 30 days...",
+  "intent": "refund_policy",
+  "tenant": "customer-a",
+  "language": "en",
+  "knowledge_version": "2026-12",
+  "created_at": "2026-12-26T08:00:00Z",
+  "expires_at": "2027-01-02T08:00:00Z"
+}
+
+LangCache
+
+LangCache is a semantic caching service designed for LLM applications. It can sit between the application and the LLM provider and:
+
+- Generate or accept embeddings
+- Search for semantically similar prior queries
+- Return cached responses
+- Reduce repeated LLM calls
+- Track cache performance
+
+It is useful when you want managed caching rather than building all cache indexing and retrieval logic yourself.
+
+Embedding models
+
+The embedding model determines what “similar” means. Examples include:
+
+- General-purpose embedding models
+- Domain-specific embedding models
+- Open-source models hosted internally
+- Provider-managed embedding APIs
+
+The embedding model must be evaluated against your actual queries. A model that performs well on general English may perform poorly on:
+
+- Financial terminology
+- Legal language
+- Product codes
+- Indian names and addresses
+- Multilingual queries
+- Technical support logs
+
+Vector databases
+
+Instead of Redis, embeddings can be stored in:
+
+- PostgreSQL with pgvector
+- Elasticsearch or OpenSearch
+- Pinecone
+- Weaviate
+- Milvus
+- Qdrant
+- Chroma
+
+The choice depends on scale, latency, operational requirements and whether the system already uses one of these platforms.
+
+RAG integration
+
+Semantic caching can be placed at several points:
+
+1. Before the entire RAG pipeline
+2. Before document retrieval
+3. After retrieval but before the LLM
+4. At the final response layer
+
+The safest common pattern is:
+
+Query
+ → intent classification
+ → semantic cache lookup
+ → if miss: retrieve documents
+ → call LLM
+ → validate response
+ → store response
+
+For frequently repeated questions, caching the final answer gives the greatest cost saving. For frequently repeated document searches, caching retrieved documents or search results can also help.
+
+Important types of cache hits
+
+A basic hit ratio can be misleading. You should distinguish:
+
+Exact hit
+
+The query is identical after normalisation.
+
+Semantic hit
+
+The query is worded differently but has the same meaning.
+
+Useful hit
+
+The cached answer is both semantically appropriate and still valid.
+
+Unsafe hit
+
+The similarity score is high, but the cached answer is wrong for the current query. These are false-positive hits and are the most dangerous type.
+
+Miss
+
+No suitable cached answer is found, so the system calls the LLM.
+
+A semantic cache should optimise for useful hits, not simply maximum hits.
+
+Evaluation approach
+
+Begin with a representative evaluation dataset. It should contain:
+
+- Real historical user queries
+- Paraphrases of the same question
+- Similar but different questions
+- Questions with changing answers
+- Personalised questions
+- Sensitive or permission-dependent questions
+- Queries in different languages or spelling styles
+- Adversarial and ambiguous queries
+
+Create groups such as:
+
+Group A: Same intent, different wording
+Group B: Similar wording, different intent
+Group C: Same question, stale answer risk
+Group D: Personalised or non-cacheable requests
+Group E: Completely unrelated questions
+
+Then compare:
+
+1. No cache
+2. Exact-match cache
+3. Semantic cache at threshold 0.80
+4. Semantic cache at threshold 0.85
+5. Semantic cache plus intent classifier
+6. Semantic cache plus reranker
+
+This gives you a reliable threshold and architecture comparison.
+
+Core metrics
+
+1. Cache hit ratio
+
+Hit Ratio = cache hits / total requests
+
+This measures how often the system avoids the LLM.
+
+It is useful, but insufficient. A high hit ratio can still mean poor answers if the threshold is too low.
+
+2. Semantic hit ratio
+
+Semantic Hit Ratio =
+semantic hits / total requests
+
+This excludes ordinary exact-key hits and measures the value of meaning-based matching.
+
+3. Correct hit rate
+
+Correct Hit Rate =
+correct cache hits / all cache hits
+
+This is similar to precision. It tells you how often a returned cached answer was actually appropriate.
+
+4. False-positive rate
+
+False Positive Rate =
+incorrect cache hits / all cache hits
+
+This is one of the most important safety metrics.
+
+A false positive occurs when the cache returns an answer that appears similar but is not valid for the current request.
+
+Examples:
+
+- Different countries
+- Different account types
+- Different product versions
+- Different dates
+- Different permissions
+- Different financial instruments
+
+5. False-negative rate
+
+False Negative Rate =
+missed reusable answers / reusable requests
+
+A false negative occurs when the system calls the LLM even though an existing cached response could have been safely reused.
+
+A high false-negative rate wastes money and increases latency.
+
+6. Precision and recall
+
+Treat cache retrieval like an information-retrieval problem:
+
+Precision = correct retrieved cache entries / all retrieved entries
+Recall = correct retrieved cache entries / all reusable opportunities
+
+Increasing the threshold usually improves precision but reduces recall.
+
+7. Similarity score distribution
+
+Track similarity scores for:
+
+- Correct matches
+- Incorrect matches
+- Borderline matches
+- Missed matches
+
+You are looking for a separation point:
+
+Correct matches:   0.88–0.98
+Incorrect matches: 0.55–0.82
+
+If the distributions overlap heavily, the embedding model alone is not sufficient. Add intent classification or reranking.
+
+8. Latency
+
+Measure separately:
+
+- Embedding generation latency
+- Vector search latency
+- Intent-classification latency
+- Reranking latency
+- Full LLM latency
+- End-to-end cache-hit latency
+- End-to-end cache-miss latency
+
+The cache is worthwhile only if:
+
+embedding + search + validation
+<
+LLM response latency
+
+9. Token reduction
+
+Token Savings =
+tokens_without_cache - tokens_with_cache
+
+Track both:
+
+- Input tokens saved
+- Output tokens saved
+
+Also track the percentage:
+
+Token Reduction % =
+tokens saved / tokens_without_cache × 100
+
+10. Cost savings
+
+Cost Savings =
+baseline LLM cost - actual LLM cost - cache operating cost
+
+Include the cost of:
+
+- Embedding generation
+- Vector database
+- Redis or cache infrastructure
+- Intent classifiers
+- Rerankers
+- Monitoring
+- Cache storage
+
+11. Staleness rate
+
+Staleness Rate =
+responses served after their valid period / cached responses served
+
+This is important for prices, policies, inventory, news, account information and rapidly changing documentation.
+
+12. Eviction and reuse metrics
+
+Track:
+
+- Cache occupancy
+- Eviction rate
+- Least-recently-used removals
+- Least-frequently-used removals
+- Average entry age
+- Average reuse count
+- Percentage of entries never reused
+- Memory consumed per useful hit
+
+13. Answer quality
+
+Compare cached answers with the answer that would have been produced by the current LLM or RAG system.
+
+Possible evaluation methods include:
+
+- Human review
+- LLM-as-judge, with caution
+- Exact factual checks
+- Groundedness checks
+- Citation validation
+- Regression test suites
+- Domain-specific business rules
+
+Useful quality dimensions are:
+
+- Correctness
+- Relevance
+- Completeness
+- Groundedness
+- Policy compliance
+- Personalisation correctness
+- Safety
+
+Selecting the similarity threshold
+
+The threshold determines how aggressively the cache reuses answers.
+
+Threshold	Behaviour
+
+Too low	More hits, more incorrect answers
+Too high	Fewer incorrect answers, fewer cost savings
+Well tuned	High useful-hit rate with controlled false positives
+
+
+Do not choose a threshold only because a blog recommends 0.8 or 0.9. The score depends on:
+
+- Embedding model
+- Distance metric
+- Normalisation
+- Query domain
+- Language
+- Query length
+- Metadata filters
+- Whether cosine, dot product or Euclidean distance is used
+
+A practical process is:
+
+1. Collect labelled query pairs.
+2. Label each pair as same intent or different intent.
+3. Generate embeddings.
+4. Calculate similarity for every pair.
+5. Plot correct and incorrect score distributions.
+6. Select a threshold that meets your false-positive tolerance.
+7. Validate it on production-like traffic.
+8. Re-evaluate after model or prompt changes.
+
+For customer support, it may be better to accept a lower hit rate with very high precision. For low-risk FAQ content, a more aggressive threshold may be acceptable.
+
+Fine-tuning the cache
+
+Fine-tuning does not necessarily mean fine-tuning the embedding model first. Most improvements come from tuning the complete decision pipeline.
+
+1. Improve normalisation
+
+Normalise:
+
+- Case
+- Whitespace
+- Punctuation
+- Dates
+- Currency formats
+- Product identifiers
+- Common spelling variations
+
+But do not remove information that changes meaning. For example, these should remain distinguishable:
+
+refund in India
+refund in the United States
+
+2. Add an intent classifier
+
+Before searching the cache, classify the query:
+
+refund_policy
+refund_status
+cancel_order
+change_address
+technical_error
+
+Only compare a query against cache entries with the same intent.
+
+This reduces false positives significantly.
+
+3. Add metadata filters
+
+Useful filters include:
+
+- Tenant
+- User or account
+- Region
+- Language
+- Product
+- Application version
+- Permission level
+- Knowledge-base version
+- Data freshness class
+
+4. Use hybrid search
+
+Combine:
+
+- Vector similarity
+- Keyword or BM25 search
+- Exact identifier matching
+- Metadata filtering
+
+This is especially important for queries containing:
+
+- Error codes
+- SKU numbers
+- Policy IDs
+- Account numbers
+- Product versions
+- Financial symbols
+
+Embeddings can understand meaning but may not reliably preserve exact identifiers.
+
+5. Add a reranker
+
+Retrieve the top few candidates using vector similarity, then use a reranker to score the query and candidate together.
+
+Embedding search → top 5 candidates → reranker → best candidate
+
+This costs more than a simple vector lookup but can greatly improve precision.
+
+6. Cache only stable responses
+
+Good cache candidates:
+
+- FAQs
+- Product documentation
+- General troubleshooting
+- Refund policies
+- Stable onboarding instructions
+- Repeated educational explanations
+
+Poor cache candidates:
+
+- Account balances
+- Stock prices
+- Live inventory
+- Personal recommendations
+- Current weather
+- Time-sensitive compliance information
+- Queries involving private user data
+
+7. Tune TTL by domain
+
+Use different TTL values instead of one global value:
+
+Data type	Example TTL
+
+Static FAQ	Weeks or months
+Product documentation	Days or weeks
+Support policy	Hours to days
+Inventory	Minutes
+Market price	Seconds or no cache
+User account data	Usually no shared semantic cache
+
+
+TTL should reflect how quickly the underlying source changes.
+
+8. Use event-based invalidation
+
+TTL alone is not enough. Invalidate cache entries when:
+
+- A policy changes
+- Documentation is updated
+- Product configuration changes
+- A model or prompt changes
+- A tenant’s permissions change
+- A new knowledge-base version is deployed
+
+Store a knowledge_version with every cache entry and reject entries from older versions.
+
+9. Use LRU or LFU eviction
+
+- LRU removes entries not used recently.
+- LFU removes entries used least frequently.
+
+LFU is often useful for FAQs because popular questions remain available. LRU is useful when user demand changes quickly.
+
+10. Partition the cache
+
+Never allow responses to leak across tenants or users.
+
+Partition by:
+
+tenant → region → product → language → permission scope
+
+A response for one organisation should not be returned to another organisation merely because the question is semantically similar.
+
+Recommended production architecture
+
+Request
+  ↓
+Authentication and tenant resolution
+  ↓
+Normalisation
+  ↓
+Intent and cacheability classification
+  ↓
+Metadata-filtered vector search
+  ↓
+Similarity threshold
+  ↓
+Optional reranking
+  ↓
+Freshness and permission checks
+  ├── Valid hit → return cached response
+  └── Miss → RAG/LLM pipeline
+                 ↓
+          Quality and safety validation
+                 ↓
+          Store response with TTL and metadata
+
+Practical target metrics
+
+A reasonable initial dashboard could include:
+
+- Overall cache hit ratio
+- Useful semantic hit ratio
+- False-positive rate
+- False-negative rate
+- Cache-hit latency
+- Cache-miss latency
+- Embedding latency
+- Vector search latency
+- LLM calls avoided
+- Input and output tokens saved
+- Net cost saved
+- Stale-response rate
+- Cache occupancy
+- Eviction rate
+- Human-reported incorrect cache responses
+- Quality score by intent
+
+The most important business metric is usually:
+
+Net savings with acceptable answer quality
+
+A cache that saves money but returns incorrect answers is not successful. A cache with a lower hit ratio but near-zero incorrect responses may be much more valuable, especially in financial, healthcare, legal or customer-account scenarios.
+
+
